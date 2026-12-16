@@ -75,7 +75,7 @@ export function BaseMap({ styleId, globe, terrain, hillshade, initialView, class
       mapRef.current = map;
       if (import.meta.env.DEV) (window as unknown as { __triMap?: ML.Map }).__triMap = map;
       map.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-right');
-      map.addControl(new maplibregl.ScaleControl({ unit: 'metric', maxWidth: 110 }), 'bottom-left');
+      map.addControl(new maplibregl.ScaleControl({ unit: 'metric', maxWidth: 110 }), 'bottom-right');
       map.on('style.load', () => {
         setCtx((c) => ({ ...c, styleVersion: c.styleVersion + 1 }));
       });

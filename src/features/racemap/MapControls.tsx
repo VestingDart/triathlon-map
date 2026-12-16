@@ -163,8 +163,11 @@ export function LayerButton({ open, onToggle }: { open: boolean; onToggle: () =>
 // ---------------------------------------------------------------------------
 //  Legend
 // ---------------------------------------------------------------------------
-export function MapLegend({ className }: { className?: string }) {
-  const [open, setOpen] = useState(true);
+export function MapLegend({ className, collapsed }: { className?: string; collapsed?: boolean }) {
+  const [open, setOpen] = useState(!collapsed);
+  useEffect(() => {
+    setOpen(!collapsed);
+  }, [collapsed]);
   return (
     <div className={cx('glass rounded-2xl text-[11.5px]', className)}>
       <button

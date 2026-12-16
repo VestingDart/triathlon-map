@@ -56,15 +56,16 @@ function DisciplineStat({
   lines: string[];
 }) {
   return (
-    <div className="min-w-0 rounded-2xl border border-white/[0.07] bg-white/[0.03] px-3 py-3">
-      <div className="flex items-center gap-1.5 text-[11.5px] font-bold text-ink-300">
-        <Icon size={14} style={{ color }} />
-        <span className="truncate">{label}</span>
+    <div className="relative min-w-0 overflow-hidden rounded-2xl border border-white/[0.07] bg-white/[0.03] px-3 py-3">
+      <span className="absolute inset-x-0 top-0 h-[2px]" style={{ background: color }} />
+      <div className="text-[11px] font-bold tracking-wide text-ink-400 uppercase">{label}</div>
+      <div className="mt-1.5 flex items-center gap-1.5">
+        <Icon size={16} style={{ color }} />
+        <span className="font-display text-[23px] leading-none font-bold whitespace-nowrap text-white">{value}</span>
       </div>
-      <div className="mt-1.5 font-display text-[24px] leading-none font-bold whitespace-nowrap text-white">{value}</div>
-      <div className="mt-1.5 space-y-0.5 text-[11.5px] leading-snug text-ink-400">
-        {lines.map((l) => (
-          <div key={l} className="truncate" title={l}>
+      <div className="mt-2 space-y-0.5 text-[11.5px] leading-snug text-ink-300">
+        {lines.map((l, i) => (
+          <div key={i} className={cx('truncate', i > 0 && 'text-ink-400')} title={l}>
             {l}
           </div>
         ))}
@@ -258,21 +259,21 @@ export function RaceDetail({
             color="#2ee6ff"
             label="Schwimmen"
             value={fmtKm(race.swim.km)}
-            lines={[VENUE_LABEL[race.swim.venue], `~${fmtNum(race.swim.temp)} °C · Neo ${wl}`]}
+            lines={[VENUE_LABEL[race.swim.venue], `~${fmtNum(race.swim.temp)} °C Wasser`, `Neo: ${wl}`]}
           />
           <DisciplineStat
             icon={Bike}
             color="#b4ff39"
             label="Rad"
             value={fmtKm(race.bike.km)}
-            lines={[`~${fmtNum(race.bike.elev)} Hm · ${PROFILE_LABEL[race.bike.profile]}`, race.bike.laps ? `${race.bike.laps} Runden` : 'eine große Runde']}
+            lines={[`${fmtNum(race.bike.elev)} Hm`, PROFILE_LABEL[race.bike.profile], race.bike.laps ? `${race.bike.laps} Runden` : 'eine Runde']}
           />
           <DisciplineStat
             icon={Footprints}
             color="#ff6a3d"
             label="Laufen"
             value={fmtKm(race.run.km)}
-            lines={[`~${fmtNum(race.run.elev)} Hm · ${PROFILE_LABEL[race.run.profile]}`, race.run.laps ? `${race.run.laps} Runden` : 'eine Runde / A→B']}
+            lines={[`${fmtNum(race.run.elev)} Hm`, PROFILE_LABEL[race.run.profile], race.run.laps ? `${race.run.laps} Runden` : 'eine Runde']}
           />
         </div>
 
@@ -364,13 +365,13 @@ export function RaceDetail({
         {pred && (
           <section className="card p-4 sm:p-5">
             <div className="flex items-start justify-between gap-3">
-              <div>
+              <div className="min-w-0">
                 <h3 className="font-display text-[20px] font-bold text-white italic uppercase">Deine Prognose</h3>
-                <p className="text-[12px] text-ink-400">
-                  Aus deinem Profil · FTP {profile.ftp} W · Schwelle {fmtPace(profile.runThreshold)}/km · CSS {fmtPace(profile.css)}/100 m
+                <p className="text-[12px] leading-snug text-ink-400">
+                  FTP {profile.ftp} W · Laufschwelle {fmtPace(profile.runThreshold)}/km · CSS {fmtPace(profile.css)}/100 m
                 </p>
               </div>
-              <div className="text-right">
+              <div className="shrink-0 text-right">
                 <div className="font-display text-[34px] leading-none font-extrabold text-white">{fmtDuration(pred.total)}</div>
                 <div className="text-[11px] text-ink-400">± ca. 5 %</div>
               </div>
@@ -411,7 +412,7 @@ export function RaceDetail({
                 </tr>
               </tbody>
             </table>
-            <div className="mt-4 grid gap-4 sm:grid-cols-2">
+            <div className="mt-4 grid gap-3">
               <Slider
                 label="Rad-Intensität (IF)"
                 min={0.55}

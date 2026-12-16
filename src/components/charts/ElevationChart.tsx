@@ -61,8 +61,16 @@ export function ElevationChart({
       if (v < lo) lo = v;
       if (v > hi) hi = v;
     }
+    // keep a minimum vertical span so rolling courses don't look like mountain stages
+    const MIN_SPAN = compact ? 160 : 300;
+    if (hi - lo < MIN_SPAN) {
+      const extra = (MIN_SPAN - (hi - lo)) / 2;
+      const base = Math.max(0, lo - extra * 1.4);
+      hi = base + Math.max(MIN_SPAN, hi - base);
+      lo = base;
+    }
     const pad = Math.max(10, (hi - lo) * 0.08);
-    const [y0, y1] = niceDomain(lo - pad, hi + pad, 4);
+    const [y0, y1] = niceDomain(lo > 0 ? Math.max(0, lo - pad) : lo - pad, hi + pad, 4);
     const x = (k: number) => m.l + (k / total) * pw;
     const y = (e: number) => m.t + ph - ((e - y0) / (y1 - y0 || 1)) * ph;
     const base = m.t + ph;

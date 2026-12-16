@@ -5,7 +5,7 @@ import maplibregl, { type ML } from '@/map/maplibre';
 import { removeLayers, useMapCtx, useMapInstall } from '@/map/BaseMap';
 import type { CourseDetail, CourseIndexEntry, DistanceCat, LngLat, Race } from '@/types';
 import { CAT_HEX, CAT_META } from '@/lib/predict';
-import { greatCircle } from '@/lib/geo';
+import { greatCircle, haversine } from '@/lib/geo';
 import { useMotionEnabled } from '@/three/SceneCanvas';
 
 export const MARKER_SIZE: Record<DistanceCat, number> = { sprint: 10, olympic: 12, middle: 14, long: 16, extreme: 17 };
@@ -28,6 +28,7 @@ export function RaceMarkers({
   hoverId,
   seasonIds,
   labels,
+  hiddenId = null,
   onSelect,
   onHover,
 }: {
@@ -36,6 +37,8 @@ export function RaceMarkers({
   hoverId: string | null;
   seasonIds: string[];
   labels: boolean;
+  /** race whose marker is hidden (e.g. while its course with start/finish markers is shown) */
+  hiddenId?: string | null;
   onSelect: (id: string) => void;
   onHover: (id: string | null) => void;
 }) {
@@ -194,6 +197,7 @@ export function RaceMarkers({
         v.el.dataset.season = String(seasonIds.includes(v.raceId));
         v.el.dataset.labels = String(labels);
         v.el.style.zIndex = sel ? '30' : v.raceId === hoverId ? '20' : '';
+        v.el.style.visibility = v.raceId === hiddenId ? 'hidden' : '';
       }
     };
     apply();
@@ -201,7 +205,7 @@ export function RaceMarkers({
     return () => {
       map.off('tri-markers', apply);
     };
-  }, [map, selectedId, hoverId, seasonIds, labels]);
+  }, [map, selectedId, hoverId, seasonIds, labels, hiddenId]);
 
   return null;
 }
@@ -351,22 +355,30 @@ export function SelectedCourse({ course, color = '#b4ff39' }: { course: CourseDe
     return () => window.clearInterval(id);
   }, [map, course, motion]);
 
-  // POI markers
+  // POI markers – points closer than ~1.2 km share one label (e.g. "Swim · T1")
   useEffect(() => {
     if (!map || !course) return;
-    const pois: { p: LngLat | null; label: string; cls: string }[] = [
+    const raw: { p: LngLat | null; label: string; cls: string }[] = [
       { p: course.swim, label: 'Swim', cls: 'swim' },
       { p: course.t1, label: 'T1', cls: 't' },
       { p: course.t2, label: 'T2', cls: 't' },
       { p: course.finish, label: 'Ziel', cls: 'finish' },
     ];
-    const list: ML.Marker[] = [];
-    for (const poi of pois) {
+    const groups: { p: LngLat; labels: string[]; cls: string }[] = [];
+    for (const poi of raw) {
       if (!poi.p) continue;
+      const near = groups.find((g) => haversine(g.p, poi.p!) < 1200);
+      if (near) {
+        near.labels.push(poi.label);
+        if (poi.cls === 'finish') near.cls = 'finish';
+      } else groups.push({ p: poi.p, labels: [poi.label], cls: poi.cls });
+    }
+    const list: ML.Marker[] = [];
+    for (const g of groups) {
       const el = document.createElement('div');
-      el.className = `poi-marker poi-${poi.cls}`;
-      el.textContent = poi.label;
-      list.push(new maplibregl.Marker({ element: el, anchor: 'bottom', offset: [0, -4], opacityWhenCovered: '0.15' }).setLngLat(poi.p).addTo(map));
+      el.className = `poi-marker poi-${g.cls}`;
+      el.textContent = g.labels.join(' · ');
+      list.push(new maplibregl.Marker({ element: el, anchor: 'bottom', offset: [0, -4], opacityWhenCovered: '0.15' }).setLngLat(g.p).addTo(map));
     }
     return () => list.forEach((m) => m.remove());
   }, [map, course]);

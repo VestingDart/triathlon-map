@@ -33,6 +33,7 @@ import { LayerButton, LayerPopover, MapLegend, NavControls, OfflineBadge } from 
 import { useMapUi } from './mapStore';
 
 const PANEL_W = 408;
+type Pad = { top: number; bottom: number; left: number; right: number };
 const DEFAULT_VIEW: MapView = { center: [9.5, 46.5], zoom: 3.35, pitch: 0, bearing: 0 };
 
 // ---------------------------------------------------------------------------
@@ -313,33 +314,23 @@ export default function RaceMapPage({ param }: { param: string | null }) {
     setLayersOpen(false);
     fly.start();
   };
-  useEffect(() => {
-    if (!fly.state.active && autoTerrain.current) {
-      autoTerrain.current = false;
-      setSettings({ terrain: false });
-    }
-  }, [fly.state.active, setSettings]);
 
   // ----- camera ----------------------------------------------------------
   const panelVisible = isDesktop && !cinematic && (listOpen || !!selected);
-  // The map keeps a persistent padding that matches the floating UI, so every camera move
-  // (fit, fly, zoom buttons, flyover) centres on the visible part of the map.
+  // Padding of the floating UI. It is passed to every camera move explicitly (fitBounds padding or a
+  // flyTo offset) – a persistent map padding is not used because the globe camera ignores it for zoom.
   const sheetOpen = !isDesktop && !!selected && !cinematic;
-  const layoutPadding = useMemo<ML.PaddingOptions>(() => {
-    if (cinematic) return isDesktop ? { top: 40, bottom: 170, left: 40, right: 40 } : { top: 40, bottom: 260, left: 20, right: 20 };
-    if (isDesktop) return { top: 56, bottom: 56, left: panelVisible ? PANEL_W + 48 : 56, right: 88 };
+  const layoutPadding = useMemo<Pad>(() => {
+    if (isDesktop) return { top: 64, bottom: 64, left: panelVisible ? PANEL_W + 56 : 64, right: 96 };
     const vh = typeof window === 'undefined' ? 800 : window.innerHeight;
-    return { top: 84, bottom: sheetOpen ? Math.round(vh * 0.62) + 16 : 220, left: 24, right: 24 };
-  }, [cinematic, isDesktop, panelVisible, sheetOpen]);
-  useEffect(() => {
-    if (!map) return;
-    if (map.isMoving() || !motionOn) map.setPadding(layoutPadding);
-    else map.easeTo({ padding: layoutPadding, duration: 650, easing: (t) => 1 - Math.pow(1 - t, 3) });
-  }, [map, layoutPadding, motionOn]);
+    return { top: 90, bottom: sheetOpen ? Math.round(vh * 0.62) + 20 : 230, left: 28, right: 28 };
+  }, [isDesktop, panelVisible, sheetOpen]);
+  const offsetFor = (p: Pad): [number, number] => [(p.left - p.right) / 2, (p.top - p.bottom) / 2];
 
   const fitRace = useCallback(
     (race: Race) => {
       if (!map) return;
+      map.setPadding({ top: 0, bottom: 0, left: 0, right: 0 });
       const entry = courseIndex?.find((c) => c.raceId === race.id);
       const tilt = settings.terrain && !offline ? 52 : 0;
       if (entry) {
@@ -349,13 +340,21 @@ export default function RaceMapPage({ param }: { param: string | null }) {
             [w, s],
             [e, n],
           ],
-          { pitch: tilt, bearing: tilt ? -14 : 0, maxZoom: 12.5, duration: motionOn ? 2400 : 0, essential: true },
+          { padding: layoutPadding, pitch: tilt, bearing: tilt ? -14 : 0, maxZoom: 12.5, duration: motionOn ? 2400 : 0, essential: true },
         );
       } else {
-        map.flyTo({ center: [race.lon, race.lat], zoom: 9.2, pitch: tilt ? 40 : 0, bearing: 0, duration: motionOn ? 2400 : 0, essential: true });
+        map.flyTo({
+          center: [race.lon, race.lat],
+          zoom: 9.2,
+          pitch: tilt ? 40 : 0,
+          bearing: 0,
+          offset: offsetFor(layoutPadding),
+          duration: motionOn ? 2400 : 0,
+          essential: true,
+        });
       }
     },
-    [map, courseIndex, settings.terrain, offline, motionOn],
+    [map, courseIndex, settings.terrain, offline, motionOn, layoutPadding],
   );
 
   const fitted = useRef<string | null>(null);
@@ -367,9 +366,25 @@ export default function RaceMapPage({ param }: { param: string | null }) {
     if (fitted.current === selected.id) return;
     if (selected.courseId && !courseIndex) return; // wait for course bounds
     fitted.current = selected.id;
-    map.setPadding(layoutPadding);
     fitRace(selected);
-  }, [map, selected, courseIndex, fitRace, layoutPadding]);
+  }, [map, selected, courseIndex, fitRace]);
+
+  // after a flyover: restore an automatically enabled terrain and frame the course again
+  const wasFlying = useRef(false);
+  useEffect(() => {
+    if (fly.state.active) {
+      wasFlying.current = true;
+      return;
+    }
+    if (!wasFlying.current) return;
+    wasFlying.current = false;
+    if (autoTerrain.current) {
+      autoTerrain.current = false;
+      setSettings({ terrain: false });
+    }
+    if (selected) fitRace(selected);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [fly.state.active]);
 
   const fitAll = useCallback(() => {
     if (!map || !filtered.length) return;
@@ -389,9 +404,9 @@ export default function RaceMapPage({ param }: { param: string | null }) {
         [w, s],
         [e, n],
       ],
-      { pitch: 0, bearing: 0, maxZoom: 9, duration: motionOn ? 1600 : 0 },
+      { padding: layoutPadding, pitch: 0, bearing: 0, maxZoom: 9, duration: motionOn ? 1600 : 0 },
     );
-  }, [map, filtered, fitRace, motionOn]);
+  }, [map, filtered, fitRace, motionOn, layoutPadding]);
 
   // initial camera: restore last view, otherwise a short swoop onto Europe
   const initialView = useMemo<MapView>(() => {
@@ -406,13 +421,14 @@ export default function RaceMapPage({ param }: { param: string | null }) {
     if (!map || !intro.current) return;
     intro.current = false;
     const target = isDesktop ? DEFAULT_VIEW : { ...DEFAULT_VIEW, zoom: 2.35, center: [10, 44] as [number, number] };
-    map.setPadding(layoutPadding);
+    const offset = offsetFor(layoutPadding);
     if (!motionOn) {
       map.jumpTo(target);
       return;
     }
-    map.easeTo({ ...target, duration: 2800, easing: (t) => 1 - Math.pow(1 - t, 3), essential: true });
-  }, [map, isDesktop, motionOn, layoutPadding]);
+    map.easeTo({ ...target, offset, duration: 2800, easing: (t) => 1 - Math.pow(1 - t, 3), essential: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [map, isDesktop, motionOn]);
 
   // persist the view for the next visit
   useEffect(() => {
@@ -502,6 +518,7 @@ export default function RaceMapPage({ param }: { param: string | null }) {
           hoverId={hoverId}
           seasonIds={seasonIds}
           labels={settings.labels}
+          hiddenId={course ? selected?.id ?? null : null}
           onSelect={select}
           onHover={setHover}
         />
@@ -638,7 +655,7 @@ export default function RaceMapPage({ param }: { param: string | null }) {
         </div>
       )}
 
-      {isDesktop && !cinematic && <MapLegend className="absolute right-4 bottom-10 z-10 w-[200px]" />}
+      {isDesktop && !cinematic && <MapLegend collapsed={!!selected} className="absolute right-4 bottom-[68px] z-10 w-[200px]" />}
 
       {/* ---------------- mobile: carousel + list button ---------------- */}
       {!isDesktop && !cinematic && !selected && (
@@ -771,7 +788,7 @@ function MobileCarousel({
     const r = races.find((x) => x.id === hoverId);
     if (!r) return;
     const b = map.getBounds();
-    if (!b.contains([r.lon, r.lat])) map.easeTo({ center: [r.lon, r.lat], duration: 900 });
+    if (!b.contains([r.lon, r.lat])) map.easeTo({ center: [r.lon, r.lat], offset: [0, -70], duration: 900 });
   }, [map, hoverId, races]);
 
   return (

@@ -61,21 +61,12 @@ export function useFlyover(map: ML.Map | null, course: CourseDetail | null) {
     setState((s) => ({ ...s, active: true, playing: false, km: 0 }));
   }, [map, course]);
 
+  /** Ends the flight; the page decides where the camera goes next. */
   const stop = useCallback(() => {
     markerRef.current?.remove();
     markerRef.current = null;
     setState((s) => ({ ...s, active: false, playing: false }));
-    if (map && course) {
-      const [w, so, e, n] = course.bbox;
-      map.fitBounds(
-        [
-          [w, so],
-          [e, n],
-        ],
-        { pitch: 45, bearing: 0, duration: 1600 },
-      );
-    }
-  }, [map, course]);
+  }, []);
 
   const toggle = useCallback(() => setState((s) => ({ ...s, playing: !s.playing })), []);
   const setSpeed = useCallback((v: number) => {
