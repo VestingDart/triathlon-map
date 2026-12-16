@@ -120,7 +120,7 @@ export function NumberField({
         <input
           id={id}
           inputMode="decimal"
-          className={cx('field tabular text-center font-semibold', !compact && 'px-11', unit && 'pr-14')}
+          className={cx('field tabular font-semibold', compact ? 'text-left' : 'px-11 text-center', unit && (compact ? 'pr-10' : 'pr-14'))}
           value={txt}
           onChange={(e) => setTxt(e.target.value)}
           onBlur={(e) => commit(e.target.value)}
@@ -136,7 +136,7 @@ export function NumberField({
             }
           }}
         />
-        {unit && <span className="pointer-events-none absolute right-11 text-[12px] font-semibold text-ink-400">{unit}</span>}
+        {unit && <span className={cx('pointer-events-none absolute text-[12px] font-semibold text-ink-400', compact ? 'right-3' : 'right-11')}>{unit}</span>}
         {!compact && (
           <button type="button" aria-label="Erhöhen" onClick={() => bump(step)} className="absolute right-1 grid h-9 w-9 place-items-center rounded-lg text-ink-300 hover:bg-white/10 hover:text-white">
             <Plus size={15} strokeWidth={2.4} />
