@@ -68,7 +68,7 @@ export function SceneCanvas({ children, fallback = null, className, alwaysOn, vi
   const mounted = alwaysOn || view.seen;
   const active = alwaysOn || view.visible;
   return (
-    <div ref={ref} className={cx('relative', className)}>
+    <div ref={ref} className={cx(/\b(absolute|fixed)\b/.test(className ?? '') ? undefined : 'relative', className)}>
       {!supported ? (
         fallback
       ) : (
