@@ -1,4 +1,4 @@
-import { forwardRef, type ButtonHTMLAttributes, type ReactNode, type CSSProperties } from 'react';
+import { forwardRef, useId, type ButtonHTMLAttributes, type ReactNode, type CSSProperties } from 'react';
 import type { LucideIcon } from 'lucide-react';
 import { Bike, Footprints, Waves } from 'lucide-react';
 
@@ -339,25 +339,29 @@ export function DisciplineIcon({ d, size = 16, boxed }: { d: keyof typeof DISCIP
 
 /** TriAtlas mark: a tilted sphere in three discipline bands */
 export function LogoMark({ size = 32, animated }: { size?: number; animated?: boolean }) {
+  // unique ids: several logos can be on screen (some inside display:none containers)
+  const uid = useId().replace(/:/g, '');
+  const clip = `tri-logo-clip-${uid}`;
+  const shade = `tri-logo-shade-${uid}`;
   return (
     <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true" className={animated ? 'logo-anim' : undefined}>
       <defs>
-        <clipPath id="tri-logo-clip">
+        <clipPath id={clip}>
           <circle cx="32" cy="32" r="23" />
         </clipPath>
-        <radialGradient id="tri-logo-shade" cx="35%" cy="30%" r="75%">
+        <radialGradient id={shade} cx="35%" cy="30%" r="75%">
           <stop offset="0%" stopColor="#fff" stopOpacity="0.35" />
           <stop offset="60%" stopColor="#fff" stopOpacity="0" />
           <stop offset="100%" stopColor="#000" stopOpacity="0.35" />
         </radialGradient>
       </defs>
-      <g clipPath="url(#tri-logo-clip)">
+      <g clipPath={`url(#${clip})`}>
         <g transform="rotate(-16 32 32)">
           <rect x="-4" y="4" width="72" height="17.5" fill="#2ee6ff" />
           <rect x="-4" y="24.5" width="72" height="15" fill="#b4ff39" />
           <rect x="-4" y="42.5" width="72" height="20" fill="#ff6a3d" />
         </g>
-        <circle cx="32" cy="32" r="23" fill="url(#tri-logo-shade)" />
+        <circle cx="32" cy="32" r="23" fill={`url(#${shade})`} />
       </g>
       <circle cx="32" cy="32" r="27.5" fill="none" stroke="#fff" strokeOpacity="0.14" strokeWidth="1.5" />
     </svg>

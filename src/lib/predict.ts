@@ -17,10 +17,12 @@ export const CAT_HEX: Record<DistanceCat, string> = {
   olympic: '#34d399',
   middle: '#facc15',
   long: '#fb5f7e',
-  extreme: '#e2e8f0',
+  extreme: '#c084fc',
 };
 
 export const DISCIPLINE_HEX = { swim: '#2ee6ff', bike: '#b4ff39', run: '#ff6a3d', t: '#9aa7c2' } as const;
+/** Chart steps of the discipline hues – validated for colour-vision deficiencies on the dark surface */
+export const CHART_HEX = { swim: '#1aa3c2', bike: '#7cb01b', run: '#ad3510', t: '#3a4a69' } as const;
 
 export function bikeParamsFor(p: AthleteProfile, altitude = 200, tempC = 20): BikeParams {
   return {

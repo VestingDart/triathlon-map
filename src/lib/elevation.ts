@@ -103,14 +103,5 @@ export async function buildProfile(line: LngLatEle[]): Promise<ElevationProfile 
   return { dist, ele: sm, gain, loss, min, max, length: dist[dist.length - 1] };
 }
 
-/** Grade (%) colour for elevation profiles */
-export function gradeColor(gradePct: number): string {
-  const g = gradePct;
-  if (g < -4) return '#38bdf8';
-  if (g < -1) return '#7dd3fc';
-  if (g < 2) return '#b4ff39';
-  if (g < 4) return '#facc15';
-  if (g < 6) return '#fb923c';
-  if (g < 9) return '#f43f5e';
-  return '#c026d3';
-}
+/** Grade (%) colour for elevation profiles – see src/components/charts/scales.ts */
+export { gradeColor } from '@/components/charts/scales';

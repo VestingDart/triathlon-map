@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <clipPath id="c"><circle cx="32" cy="32" r="23"/></clipPath>
+    <radialGradient id="s" cx="35%" cy="30%" r="75%">
+      <stop offset="0%" stop-color="#fff" stop-opacity=".35"/>
+      <stop offset="60%" stop-color="#fff" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#000" stop-opacity=".35"/>
+    </radialGradient>
+  </defs>
+  <circle cx="32" cy="32" r="31" fill="#04070d"/>
+  <g clip-path="url(#c)">
+    <g transform="rotate(-16 32 32)">
+      <rect x="-4" y="4" width="72" height="17.5" fill="#2ee6ff"/>
+      <rect x="-4" y="24.5" width="72" height="15" fill="#b4ff39"/>
+      <rect x="-4" y="42.5" width="72" height="20" fill="#ff6a3d"/>
+    </g>
+    <circle cx="32" cy="32" r="23" fill="url(#s)"/>
+  </g>
+  <circle cx="32" cy="32" r="27.5" fill="none" stroke="#fff" stroke-opacity=".18" stroke-width="1.5"/>
+</svg>

@@ -40,8 +40,10 @@ export function Modal({
     window.addEventListener('keydown', onKey);
     const prev = document.activeElement as HTMLElement | null;
     window.setTimeout(() => {
-      const f = panelRef.current?.querySelector<HTMLElement>('[autofocus], input, select, textarea, button:not([data-close])');
-      f?.focus({ preventScroll: true });
+      const panel = panelRef.current;
+      if (!panel || panel.contains(document.activeElement)) return; // e.g. React autoFocus already placed focus
+      const f = panel.querySelector<HTMLElement>('[data-autofocus]');
+      (f ?? panel).focus({ preventScroll: true });
     }, 60);
     return () => {
       window.removeEventListener('keydown', onKey);
@@ -65,8 +67,9 @@ export function Modal({
             ref={panelRef}
             role="dialog"
             aria-modal="true"
+            tabIndex={-1}
             className={cx(
-              'glass-strong relative flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-[28px] sm:rounded-[28px]',
+              'glass-strong relative flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-[28px] outline-none sm:rounded-[28px]',
               widths[size],
               className,
             )}

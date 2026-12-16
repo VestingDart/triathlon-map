@@ -6,9 +6,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "tsc --noEmit -p tsconfig.json && vite build",
     "preview": "vite preview",
-    "typecheck": "tsc -b --noEmit",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
     "data:courses": "node scripts/precompute-courses.mjs",
     "data:globe": "node scripts/precompute-globe.mjs",
     "icons": "node scripts/make-icons.mjs"
