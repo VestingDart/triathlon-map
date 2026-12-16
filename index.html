@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <title>TriAtlas – Triathlon All-in-One</title>
+    <meta name="claude:search" content="TriAtlas ist eine All-in-One-App für Triathleten mit interaktiver Rennkarte, 3D-Geländemodellen der Radstrecken, Routenplaner mit GPX, Saisonplaner, Rechnern für Pace, Watt und Ernährung, Race-Day-Checkliste, Ausrüstungs-Garage mit 3D-Rad und Medaillen-Vitrine. Dunkles, sportliches Design in Schwimm-Cyan, Rad-Limette und Lauf-Orange, ähnlich einer Sport-Tracking-App." />
+    <meta name="description" content="Rennkarte, Radstrecken, 3D-Gelände, Saisonplanung, Rechner, Race-Day-Checkliste und mehr – alles für Triathleten." />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#04070d" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="TriAtlas" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+    <style>
+      html,body{margin:0;background:#04070d;color:#e8edf7}
+      #boot{position:fixed;inset:0;display:grid;place-items:center;font:600 14px/1.4 system-ui,sans-serif;letter-spacing:.02em;color:#7a88a5;z-index:0}
+      #boot .ring{width:64px;height:64px;border-radius:50%;border:3px solid #ffffff10;border-top-color:#2ee6ff;border-right-color:#b4ff39;border-bottom-color:#ff6a3d;animation:spin 1s linear infinite;margin:0 auto 18px}
+      @keyframes spin{to{transform:rotate(360deg)}}
+      @media (prefers-reduced-motion:reduce){#boot .ring{animation:none}}
+    </style>
+  </head>
+  <body>
+    <div id="boot"><div><div class="ring"></div>TriAtlas lädt …</div></div>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
