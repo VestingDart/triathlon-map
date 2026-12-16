@@ -117,6 +117,18 @@ export function fmtTime(d: Date): string {
   return `${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
 
+/** "07:30" → seconds since midnight */
+export function parseClock(hhmm: string): number {
+  const [h, m] = hhmm.split(':').map(Number);
+  return (Number.isFinite(h) ? h : 7) * 3600 + (Number.isFinite(m) ? m : 0) * 60;
+}
+
+/** seconds since midnight (may exceed one day) → "HH:MM" */
+export function fmtClock(sec: number): string {
+  const s = ((Math.round(sec) % 86400) + 86400) % 86400;
+  return `${pad(Math.floor(s / 3600))}:${pad(Math.floor((s % 3600) / 60))}`;
+}
+
 export function plural(n: number, one: string, many: string): string {
   return `${fmtNum(n)} ${n === 1 ? one : many}`;
 }
