@@ -138,6 +138,19 @@ export function catLabel(c: DistanceCat) {
   return CAT_META[c].label;
 }
 
+/** Compact race name for tight spots (timeline labels, chips, tooltips) */
+export function shortName(name: string): string {
+  const s = name
+    .replace(/^IRONMAN 70\.3 World Championship/, '70.3 WM')
+    .replace(/^IRONMAN World Championship/, 'IRONMAN WM')
+    .replace(/^IRONMAN 70\.3 /, '70.3 ')
+    .replace(/^IRONMAN /, 'IM ')
+    .replace(/ (Extreme Scottish|Xtreme|Extreme) Triathlon$/, ' $1')
+    .replace(/ Triathlon( Weekend)?$/, '')
+    .replace(/ World Triathlon$/, '');
+  return s.length >= 3 ? s : name;
+}
+
 export function placeText(r: Race) {
   return `${r.city} · ${countryName(r.country)}`;
 }
