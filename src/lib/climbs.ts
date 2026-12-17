@@ -50,11 +50,11 @@ export function detectClimbs(distKm: number[], ele: number[], minGradePct = 3, m
     if (lengthKm >= minLengthKm && avg >= minGradePct) {
       let maxG = 0;
       for (let k = start + 1; k <= top; k++) {
-        // grade over ~200 m windows
+        // grade over ~400 m windows – shorter ones mostly measure DEM noise next to steep slopes
         let m = k;
-        while (m > start && distKm[k] - distKm[m] < 0.2) m--;
+        while (m > start && distKm[k] - distKm[m] < 0.4) m--;
         const dk = (distKm[k] - distKm[m]) * 1000;
-        if (dk > 50) maxG = Math.max(maxG, ((ele[k] - ele[m]) / dk) * 100);
+        if (dk >= 300) maxG = Math.max(maxG, ((ele[k] - ele[m]) / dk) * 100);
       }
       const category = categorize(lengthKm * 1000, avg);
       climbs.push({

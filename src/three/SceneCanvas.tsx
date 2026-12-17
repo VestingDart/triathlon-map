@@ -1,7 +1,7 @@
 import { Component, Suspense, useMemo, type ReactNode } from 'react';
 import { Canvas, type CanvasProps } from '@react-three/fiber';
 import { useApp } from '@/store/app';
-import { useInView, usePrefersReducedMotion } from '@/lib/hooks';
+import { useInView } from '@/lib/hooks';
 import { cx } from '@/components/ui/primitives';
 
 // ---------------------------------------------------------------------------
@@ -23,11 +23,7 @@ export function webglSupported(): boolean {
   return webglCache;
 }
 
-export function useMotionEnabled(): boolean {
-  const reduced = useApp((s) => s.settings.reducedMotion);
-  const prefers = usePrefersReducedMotion();
-  return !(reduced || prefers);
-}
+export { useMotionEnabled } from '@/lib/motion';
 
 export function useQuality() {
   const q = useApp((s) => s.settings.quality);

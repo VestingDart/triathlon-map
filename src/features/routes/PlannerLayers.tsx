@@ -6,13 +6,12 @@ import type { CourseIndexEntry, LngLat, LngLatEle, Race, SavedRoute } from '@/ty
 import { CAT_HEX } from '@/lib/predict';
 import { haversine, pointAtKm } from '@/lib/geo';
 import { fmtNum } from '@/lib/format';
-import { useMotionEnabled } from '@/three/SceneCanvas';
-import { DASH_SEQ } from '@/features/racemap/RaceLayers';
+import { useFlowDots } from '@/map/flow';
 import type { PlanLeg } from './planner';
 import { kmInterval, nearestKm } from './track';
 
 // ---------------------------------------------------------------------------
-//  The planned route: line (sport colour or grade gradient), direction ants,
+//  The planned route: line (sport colour or grade gradient), flow dots,
 //  draggable waypoints, drag-to-insert on the line, km ticks and hover dot.
 // ---------------------------------------------------------------------------
 
@@ -35,14 +34,13 @@ export interface PlannerLayersProps {
 }
 
 const EMPTY: FeatureCollection<LineString> = { type: 'FeatureCollection', features: [] };
-const LAYERS = ['tri-plan-hit', 'tri-plan-preview', 'tri-plan-ants', 'tri-plan-line', 'tri-plan-casing', 'tri-plan-glow'];
+const LAYERS = ['tri-plan-hit', 'tri-plan-preview', 'tri-plan-line', 'tri-plan-casing', 'tri-plan-glow'];
 const SOURCES = ['tri-plan', 'tri-plan-legs', 'tri-plan-preview'];
 
 const toLL = (p: { lng: number; lat: number }): LngLat => [p.lng, p.lat];
 
 export function PlannerLayers(props: PlannerLayersProps) {
   const { map } = useMapCtx();
-  const motion = useMotionEnabled();
   const latest = useRef(props);
   latest.current = props;
   const dragging = useRef(false);
@@ -86,7 +84,6 @@ export function PlannerLayers(props: PlannerLayersProps) {
     m.addLayer({ id: 'tri-plan-glow', type: 'line', source: 'tri-plan', layout: cap, paint: { 'line-color': style.current.color, 'line-width': ['interpolate', ['linear'], ['zoom'], 5, 6, 14, 16], 'line-opacity': 0.25, 'line-blur': 6 } });
     m.addLayer({ id: 'tri-plan-casing', type: 'line', source: 'tri-plan', layout: cap, paint: { 'line-color': '#04070d', 'line-width': ['interpolate', ['linear'], ['zoom'], 5, 5, 14, 10.5], 'line-opacity': 0.9 } });
     m.addLayer({ id: 'tri-plan-line', type: 'line', source: 'tri-plan', layout: cap, paint: { 'line-color': style.current.color, 'line-width': ['interpolate', ['linear'], ['zoom'], 5, 3, 14, 6.5] } });
-    m.addLayer({ id: 'tri-plan-ants', type: 'line', source: 'tri-plan', layout: { 'line-join': 'round', 'line-cap': 'butt' }, paint: { 'line-color': '#ffffff', 'line-width': ['interpolate', ['linear'], ['zoom'], 5, 1, 14, 2.2], 'line-opacity': 0.7, 'line-dasharray': DASH_SEQ[0] } });
     m.addLayer({ id: 'tri-plan-preview', type: 'line', source: 'tri-plan-preview', layout: cap, paint: { 'line-color': '#ffffff', 'line-width': 2.5, 'line-opacity': 0.9, 'line-dasharray': [1.5, 1.5] } });
     m.addLayer({ id: 'tri-plan-hit', type: 'line', source: 'tri-plan-legs', layout: cap, paint: { 'line-color': '#000000', 'line-width': 22, 'line-opacity': 0.001 } });
     applyStyle(m);
@@ -97,13 +94,12 @@ export function PlannerLayers(props: PlannerLayersProps) {
     if (!m.getLayer('tri-plan-line')) return;
     const { color: c, gradient: g } = style.current;
     if (g) {
-      // grade colours: wider line on a light casing, no direction ants (the colours carry the profile)
+      // grade colours: wider line on a light casing, no glow (the colours carry the profile)
       m.setPaintProperty('tri-plan-line', 'line-gradient', g as ML.ExpressionSpecification);
       m.setPaintProperty('tri-plan-line', 'line-width', ['interpolate', ['linear'], ['zoom'], 5, 4, 14, 9]);
       m.setPaintProperty('tri-plan-casing', 'line-color', '#eef3fa');
       m.setPaintProperty('tri-plan-casing', 'line-width', ['interpolate', ['linear'], ['zoom'], 5, 6.5, 14, 13]);
       m.setPaintProperty('tri-plan-glow', 'line-opacity', 0);
-      m.setLayoutProperty('tri-plan-ants', 'visibility', 'none');
     } else {
       m.setPaintProperty('tri-plan-line', 'line-gradient', undefined);
       m.setPaintProperty('tri-plan-line', 'line-color', c);
@@ -112,7 +108,6 @@ export function PlannerLayers(props: PlannerLayersProps) {
       m.setPaintProperty('tri-plan-casing', 'line-width', ['interpolate', ['linear'], ['zoom'], 5, 5, 14, 10.5]);
       m.setPaintProperty('tri-plan-glow', 'line-color', c);
       m.setPaintProperty('tri-plan-glow', 'line-opacity', 0.25);
-      m.setLayoutProperty('tri-plan-ants', 'visibility', 'visible');
     }
   };
 
@@ -127,16 +122,9 @@ export function PlannerLayers(props: PlannerLayersProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [map, color, gradient]);
 
-  // marching ants show the direction of travel
-  useEffect(() => {
-    if (!map || !motion || line.length < 2) return;
-    let step = 0;
-    const id = window.setInterval(() => {
-      step = (step + 1) % DASH_SEQ.length;
-      if (map.getLayer('tri-plan-ants')) map.setPaintProperty('tri-plan-ants', 'line-dasharray', DASH_SEQ[step]);
-    }, 80);
-    return () => window.clearInterval(id);
-  }, [map, motion, line.length]);
+  // dots running along the line show the direction of travel (installed after the line → on top)
+  const flowLines = useMemo(() => (line.length >= 2 ? [line] : null), [line]);
+  useFlowDots('tri-plan-flow', flowLines, { color: gradient ? '#0b1220' : color, spacingPx: 130 });
 
   // ----- map interactions --------------------------------------------------
   useEffect(() => {
@@ -309,16 +297,35 @@ export function PlannerLayers(props: PlannerLayersProps) {
     const step = kmInterval(total);
     // ticks right next to a waypoint would hide under its marker
     const minGapM = Math.max(120, total * 1000 * 0.012);
-    const list: ML.Marker[] = [];
+    const list: { marker: ML.Marker; el: HTMLElement; pos: LngLat; half: number }[] = [];
     for (let k = step; k < total - step * 0.35; k += step) {
       const pos = pointAtKm(line, cum, k).pos;
       if (latest.current.waypoints.some((w) => haversine(w, pos) < minGapM)) continue;
       const el = document.createElement('div');
       el.className = 'km-marker';
       el.textContent = fmtNum(k, step < 1 ? 1 : 0);
-      list.push(new maplibregl.Marker({ element: el, opacityWhenCovered: '0' }).setLngLat(pos).addTo(map));
+      const half = el.textContent.length * 3.4 + 7;
+      list.push({ marker: new maplibregl.Marker({ element: el, opacityWhenCovered: '0' }).setLngLat(pos).addTo(map), el, pos, half });
     }
-    return () => list.forEach((m) => m.remove());
+    // declutter on screen: zoomed out, laps and out-and-back legs put labels on top of each other
+    const declutter = () => {
+      const wps = latest.current.waypoints.map((w) => map.project(w));
+      const shown: { x: number; y: number; half: number }[] = [];
+      for (const t of list) {
+        const p = map.project(t.pos);
+        const clash =
+          wps.some((w) => Math.abs(w.x - p.x) < t.half + 12 && Math.abs(w.y - p.y) < 20) ||
+          shown.some((o) => Math.abs(o.x - p.x) < o.half + t.half + 4 && Math.abs(o.y - p.y) < 20);
+        t.el.style.visibility = clash ? 'hidden' : '';
+        if (!clash) shown.push({ x: p.x, y: p.y, half: t.half });
+      }
+    };
+    declutter();
+    map.on('moveend', declutter);
+    return () => {
+      map.off('moveend', declutter);
+      list.forEach((t) => t.marker.remove());
+    };
   }, [map, line, cum]);
 
   // ----- hover dot -----------------------------------------------------------

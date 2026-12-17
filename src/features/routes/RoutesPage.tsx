@@ -13,7 +13,7 @@ import { detectClimbs } from '@/lib/climbs';
 import { parseGpx, readFileText, toGpx } from '@/lib/files';
 import { fmtDuration, fmtKm, fmtNum, slugify, uid } from '@/lib/format';
 import { navigate, useIsDesktop } from '@/lib/hooks';
-import { useMotionEnabled } from '@/three/SceneCanvas';
+import { useMotionEnabled } from '@/lib/motion';
 import { Segmented } from '@/components/ui/inputs';
 import { Button, cx } from '@/components/ui/primitives';
 import { CourseLines } from '@/features/racemap/RaceLayers';
@@ -69,6 +69,19 @@ export default function RoutesPage({ param }: { param: string | null }) {
   const [hoverCourse, setHoverCourse] = useState<string | null>(null);
   const [loadingCourse, setLoadingCourse] = useState<string | null>(null);
   const [sheetOpen, setSheetOpen] = useState(false);
+  const [sheetH, setSheetH] = useState(0);
+  const sheetObserver = useRef<ResizeObserver | null>(null);
+  const sheetRef = useCallback((el: HTMLElement | null) => {
+    sheetObserver.current?.disconnect();
+    sheetObserver.current = null;
+    if (!el) {
+      setSheetH(0);
+      return;
+    }
+    const ro = new ResizeObserver(([e]) => setSheetH(Math.round(e.borderBoxSize?.[0]?.blockSize ?? e.contentRect.height)));
+    ro.observe(el);
+    sheetObserver.current = ro;
+  }, []);
   const [dropActive, setDropActive] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
 
@@ -104,9 +117,10 @@ export default function RoutesPage({ param }: { param: string | null }) {
   // ----- camera --------------------------------------------------------------
   const dockVisible = isDesktop && tab === 'plan' && !cinematic && !isSwim && line.length >= 2;
   const padding = useMemo<Pad>(() => {
-    if (isDesktop) return { top: 100, bottom: dockVisible ? DOCK_H + 48 : 64, left: PANEL_W + 64, right: 92 };
+    if (isDesktop) return { top: 124, bottom: dockVisible ? DOCK_H + 48 : 64, left: PANEL_W + 64, right: 92 };
     const vh = typeof window === 'undefined' ? 800 : window.innerHeight;
-    return { top: 88, bottom: sheetOpen ? Math.round(vh * 0.64) + 100 : 260, left: 32, right: 56 };
+    // top clears the search bar and the offline badge below it
+    return { top: 150, bottom: sheetOpen ? Math.round(vh * 0.64) + 100 : 260, left: 32, right: 56 };
   }, [isDesktop, dockVisible, sheetOpen]);
   const offsetFor = (p: Pad): [number, number] => [(p.left - p.right) / 2, (p.top - p.bottom) / 2];
   // camera moves read the padding at call time (panels may have changed since the callback was made)
@@ -149,6 +163,8 @@ export default function RoutesPage({ param }: { param: string | null }) {
       usePlanner.getState().load(d);
       setTab('plan');
       setHoverKm(null);
+      // on phones the open sheet would leave a sliver of map: fold it so the route gets the screen
+      setSheetOpen(false);
       const coords = joinPlanLegs(d.legs);
       window.setTimeout(() => fitTo(coords), 30);
       toast({
@@ -425,13 +441,16 @@ export default function RoutesPage({ param }: { param: string | null }) {
     />
   );
 
-  const rootStyle = { ['--dock-h' as string]: dockVisible ? `${DOCK_H + 16}px` : '0px' } as CSSProperties;
+  // map attribution and scale sit above whatever covers the bottom: the profile dock or the phone sheet
+  const mobileSheet = !isDesktop && !cinematic && sheetH > 0;
+  const dockOffset = isDesktop ? (dockVisible ? `${DOCK_H + 16}px` : '0px') : mobileSheet ? `calc(${sheetH}px + var(--safe-bottom) + 92px)` : '0px';
+  const rootStyle = { ['--dock-h' as string]: dockOffset } as CSSProperties;
 
   return (
     <div
       className="relative h-full w-full overflow-hidden bg-ink-900"
       data-plan-edit={editable}
-      data-dock={dockVisible}
+      data-dock={isDesktop ? dockVisible : mobileSheet}
       style={rootStyle}
       onDragOver={onDragOver}
       onDragLeave={onDragLeave}
@@ -608,6 +627,7 @@ export default function RoutesPage({ param }: { param: string | null }) {
 
       {!isDesktop && !cinematic && (
         <motion.section
+          ref={sheetRef}
           aria-label="Streckenplaner"
           className="glass-strong absolute inset-x-2 bottom-[calc(var(--safe-bottom)+84px)] z-30 flex flex-col overflow-hidden rounded-[26px]"
           initial={false}

@@ -6,7 +6,7 @@ import { removeLayers, useMapCtx, useMapInstall } from '@/map/BaseMap';
 import type { CourseDetail, CourseIndexEntry, DistanceCat, LngLat, Race } from '@/types';
 import { CAT_HEX, CAT_META } from '@/lib/predict';
 import { greatCircle, haversine } from '@/lib/geo';
-import { useMotionEnabled } from '@/three/SceneCanvas';
+import { useFlowDots } from '@/map/flow';
 
 export const MARKER_SIZE: Record<DistanceCat, number> = { sprint: 10, olympic: 12, middle: 14, long: 16, extreme: 17 };
 
@@ -303,16 +303,8 @@ export function CourseLines({
 // ---------------------------------------------------------------------------
 //  Selected course: full resolution line, direction animation, POIs
 // ---------------------------------------------------------------------------
-export const DASH_SEQ: number[][] = [
-  [0, 4, 3], [0.5, 4, 2.5], [1, 4, 2], [1.5, 4, 1.5], [2, 4, 1], [2.5, 4, 0.5], [3, 4, 0],
-  [0, 0.5, 3, 3.5], [0, 1, 3, 3], [0, 1.5, 3, 2.5], [0, 2, 3, 2], [0, 2.5, 3, 1.5], [0, 3, 3, 1], [0, 3.5, 3, 0.5],
-];
-
 export function SelectedCourse({ course, color = '#b4ff39' }: { course: CourseDetail | null; color?: string }) {
   const { map } = useMapCtx();
-  const motion = useMotionEnabled();
-  const latest = useRef(course);
-  latest.current = course;
 
   const data = useMemo<FeatureCollection<LineString>>(
     () => ({
@@ -335,25 +327,16 @@ export function SelectedCourse({ course, color = '#b4ff39' }: { course: CourseDe
         'line-gradient': ['interpolate', ['linear'], ['line-progress'], 0, '#2ee6ff', 0.5, color, 1, '#ff6a3d'],
       },
     });
-    m.addLayer({ id: 'tri-sel-dash', type: 'line', source: 'tri-sel', layout: { 'line-join': 'round', 'line-cap': 'butt' }, paint: { 'line-color': '#ffffff', 'line-width': ['interpolate', ['linear'], ['zoom'], 6, 1.2, 14, 2.4], 'line-opacity': 0.75, 'line-dasharray': DASH_SEQ[0] } });
-    return () => removeLayers(m, ['tri-sel-dash', 'tri-sel-line', 'tri-sel-casing'], ['tri-sel']);
+    return () => removeLayers(m, ['tri-sel-line', 'tri-sel-casing'], ['tri-sel']);
   }, []);
+  // dots running along the course show the racing direction
+  const flowLines = useMemo(() => (course ? [course.full] : null), [course]);
+  useFlowDots('tri-sel-flow', flowLines, { color: '#ffffff', spacingPx: 170 });
 
   useEffect(() => {
     if (!map) return;
     (map.getSource('tri-sel') as ML.GeoJSONSource | undefined)?.setData(data);
   }, [map, data]);
-
-  // marching ants show the riding direction
-  useEffect(() => {
-    if (!map || !course || !motion) return;
-    let step = 0;
-    const id = window.setInterval(() => {
-      step = (step + 1) % DASH_SEQ.length;
-      if (map.getLayer('tri-sel-dash')) map.setPaintProperty('tri-sel-dash', 'line-dasharray', DASH_SEQ[step]);
-    }, 75);
-    return () => window.clearInterval(id);
-  }, [map, course, motion]);
 
   // POI markers – points closer than ~1.2 km share one label (e.g. "Swim · T1")
   useEffect(() => {
@@ -391,7 +374,6 @@ export function SelectedCourse({ course, color = '#b4ff39' }: { course: CourseDe
 // ---------------------------------------------------------------------------
 export function SeasonTrip({ points, visible }: { points: LngLat[]; visible: boolean }) {
   const { map } = useMapCtx();
-  const motion = useMotionEnabled();
   const data = useMemo<FeatureCollection<LineString>>(() => {
     const features: FeatureCollection<LineString>['features'] = [];
     for (let i = 1; i < points.length; i++) {
@@ -417,6 +399,8 @@ export function SeasonTrip({ points, visible }: { points: LngLat[]; visible: boo
     );
     return () => removeLayers(m, ['tri-trip'], ['tri-trip']);
   }, []);
+  const arcs = useMemo(() => data.features.map((f) => f.geometry.coordinates), [data]);
+  useFlowDots('tri-trip-flow', arcs, { visible, color: '#ffffff', size: 0.75, spacingPx: 240, speedPx: 60, before: 'tri-courses-glow' });
 
   useEffect(() => {
     if (!map) return;
@@ -427,16 +411,6 @@ export function SeasonTrip({ points, visible }: { points: LngLat[]; visible: boo
     if (!map || !map.getLayer('tri-trip')) return;
     map.setLayoutProperty('tri-trip', 'visibility', visible ? 'visible' : 'none');
   }, [map, visible]);
-
-  useEffect(() => {
-    if (!map || !visible || !motion || points.length < 2) return;
-    let step = 0;
-    const id = window.setInterval(() => {
-      step = (step + 1) % DASH_SEQ.length;
-      if (map.getLayer('tri-trip')) map.setPaintProperty('tri-trip', 'line-dasharray', DASH_SEQ[step]);
-    }, 110);
-    return () => window.clearInterval(id);
-  }, [map, visible, motion, points.length]);
 
   return null;
 }

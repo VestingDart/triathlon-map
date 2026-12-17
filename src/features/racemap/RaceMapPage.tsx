@@ -21,7 +21,7 @@ import {
 import { navigate, useIsDesktop } from '@/lib/hooks';
 import { CAT_HEX, CAT_META } from '@/lib/predict';
 import { MONTHS } from '@/lib/format';
-import { useMotionEnabled } from '@/three/SceneCanvas';
+import { useMotionEnabled } from '@/lib/motion';
 import { Button, EmptyState, IconButton, cx } from '@/components/ui/primitives';
 import { Modal } from '@/components/ui/feedback';
 import { CourseLines, RaceMarkers, SeasonTrip, SelectedCourse } from './RaceLayers';

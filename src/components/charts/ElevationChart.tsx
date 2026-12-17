@@ -23,6 +23,24 @@ export interface ElevationChartProps {
 }
 
 const CLIMB_LABEL: Record<string, string> = { HC: 'HC', '1': 'Kat. 1', '2': 'Kat. 2', '3': 'Kat. 3', '4': 'Kat. 4' };
+const CLIMB_RANK: Record<string, number> = { HC: 0, '1': 1, '2': 2, '3': 3, '4': 4 };
+
+/** Category labels that do not collide: hardest climbs claim their spot first */
+function climbLabels(climbs: Climb[] | undefined, x: (km: number) => number, minX: number, maxX: number) {
+  if (!climbs?.length) return [];
+  const order = climbs.filter((c) => c.category).sort((a, b) => CLIMB_RANK[a.category!] - CLIMB_RANK[b.category!] || b.score - a.score);
+  const placed: { key: number; x: number; text: string; l: number; r: number }[] = [];
+  for (const c of order) {
+    const text = CLIMB_LABEL[c.category!];
+    const half = text.length * 3.3 + 3; // ~6.6 px per glyph at 10.5 px bold, plus a little air
+    const cx = Math.min(maxX - half, Math.max(minX + half, x((c.startKm + c.endKm) / 2)));
+    const l = cx - half;
+    const r = cx + half;
+    if (placed.some((p) => l < p.r && r > p.l)) continue;
+    placed.push({ key: c.startKm, x: cx, text, l, r });
+  }
+  return placed;
+}
 
 export function ElevationChart({
   dist,
@@ -196,18 +214,19 @@ export function ElevationChart({
                 </text>
               ))}
 
-            {/* climbs */}
+            {/* climbs – every band is shaded, labels only where they fit (hardest climbs first) */}
             {!compact &&
               climbs
                 ?.filter((c) => c.category)
                 .map((c) => (
-                  <g key={c.startKm}>
-                    <rect x={model.x(c.startKm)} y={m.t} width={Math.max(2, model.x(c.endKm) - model.x(c.startKm))} height={ph} fill="rgb(255 255 255 / 0.035)" />
-                    <text x={model.x((c.startKm + c.endKm) / 2)} y={m.t - 5} textAnchor="middle" className="fill-ink-300 text-[10.5px] font-bold">
-                      {CLIMB_LABEL[c.category!]}
-                    </text>
-                  </g>
+                  <rect key={c.startKm} x={model.x(c.startKm)} y={m.t} width={Math.max(2, model.x(c.endKm) - model.x(c.startKm))} height={ph} fill="rgb(255 255 255 / 0.035)" />
                 ))}
+            {!compact &&
+              climbLabels(climbs, model.x, m.l, m.l + pw).map((l) => (
+                <text key={l.key} x={l.x} y={m.t - 5} textAnchor="middle" className="fill-ink-300 text-[10.5px] font-bold">
+                  {l.text}
+                </text>
+              ))}
 
             {/* area */}
             {colorByGrade ? (
