@@ -53,12 +53,38 @@ async function viaOsrm(a: LngLat, b: LngLat, mode: Exclude<RoutingMode, 'straigh
 
 const legCache = new Map<string, RouteLeg>();
 
+// When both services fail, further legs are joined straight for a while instead of waiting for
+// more failing requests (e.g. offline or blocked by a network policy).
+const RETRY_AFTER = 90_000;
+let downUntil = 0;
+const listeners = new Set<(up: boolean) => void>();
+
+/** false while the routing services are considered unreachable */
+export function routingUp(): boolean {
+  return Date.now() >= downUntil;
+}
+function setDown(down: boolean) {
+  const was = routingUp();
+  downUntil = down ? Date.now() + RETRY_AFTER : 0;
+  if (was !== routingUp()) listeners.forEach((l) => l(routingUp()));
+}
+/** Forget a previous failure so the next leg tries the services again */
+export function retryRouting() {
+  setDown(false);
+}
+export function onRoutingStatus(fn: (up: boolean) => void): () => void {
+  listeners.add(fn);
+  return () => listeners.delete(fn);
+}
+
 /** Route a single leg between two waypoints */
 export async function routeLeg(a: LngLat, b: LngLat, mode: RoutingMode): Promise<RouteLeg> {
-  if (mode === 'straight') return { coords: [[a[0], a[1]], [b[0], b[1]]], provider: 'gerade' };
+  const straight: RouteLeg = { coords: [[a[0], a[1]], [b[0], b[1]]], provider: 'gerade' };
+  if (mode === 'straight') return straight;
   const key = `${mode}:${a[0].toFixed(5)},${a[1].toFixed(5)}>${b[0].toFixed(5)},${b[1].toFixed(5)}`;
   const cached = legCache.get(key);
   if (cached) return cached;
+  if (!routingUp()) return straight;
   let leg: RouteLeg;
   try {
     leg = { coords: await viaBRouter(a, b, mode), provider: 'brouter' };
@@ -66,10 +92,13 @@ export async function routeLeg(a: LngLat, b: LngLat, mode: RoutingMode): Promise
     try {
       leg = { coords: await viaOsrm(a, b, mode), provider: 'osrm' };
     } catch {
-      leg = { coords: [[a[0], a[1]], [b[0], b[1]]], provider: 'gerade' };
+      leg = straight;
     }
   }
-  if (leg.provider !== 'gerade') legCache.set(key, leg);
+  if (leg.provider !== 'gerade') {
+    legCache.set(key, leg);
+    if (!routingUp()) setDown(false);
+  } else setDown(true);
   return leg;
 }
 

@@ -101,7 +101,7 @@ export interface AppState {
   resetAll: () => void;
 }
 
-const safeStorage: StateStorage = {
+export const safeStorage: StateStorage = {
   getItem: (name) => {
     try {
       return window.localStorage.getItem(name);

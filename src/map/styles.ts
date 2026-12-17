@@ -165,7 +165,7 @@ function decorate(style: StyleSpecification, meta: StyleMeta, opts: StyleOptions
 /** Build the full style for an id. Falls back to the offline style when the network is unavailable. */
 export async function resolveStyle(id: MapStyleId, opts: StyleOptions): Promise<{ style: StyleSpecification; offline: boolean }> {
   const isOnline = await probeOnline();
-  if (!isOnline) return { style: await offlineStyle(opts.globe), offline: true };
+  if (!isOnline) return { style: await offlineStyle(opts), offline: true };
   const meta = styleMeta(id);
   try {
     let style: StyleSpecification;
@@ -186,7 +186,7 @@ export async function resolveStyle(id: MapStyleId, opts: StyleOptions): Promise<
     }
     return { style: decorate(style, meta, opts), offline: false };
   } catch {
-    return { style: await offlineStyle(opts.globe), offline: true };
+    return { style: await offlineStyle(opts), offline: true };
   }
 }
 
@@ -208,24 +208,83 @@ function graticule(): FeatureCollection {
   return { type: 'FeatureCollection', features };
 }
 
-export async function offlineStyle(globe: boolean): Promise<StyleSpecification> {
+/**
+ * Offline fallback: bundled world outlines plus – when the open terrain tiles are reachable – a
+ * dark hypsometric relief (colour by elevation + hillshade), so planning still has a usable base.
+ */
+export async function offlineStyle(opts: StyleOptions): Promise<StyleSpecification> {
   worldPromise ??= import('@/data/generated/world-110m.json').then((m) => m.default as unknown as { land: FeatureCollection; borders: Feature });
   const world = await worldPromise;
-  return {
+  const style: StyleSpecification = {
     version: 8,
-    projection: { type: globe ? 'globe' : 'mercator' },
+    projection: { type: opts.globe ? 'globe' : 'mercator' },
     sky: { 'atmosphere-blend': ['interpolate', ['linear'], ['zoom'], 0, 1, 6, 0.5, 9, 0], 'sky-color': '#0b1a33', 'horizon-color': '#16365f' },
     sources: {
       land: { type: 'geojson', data: world.land },
       borders: { type: 'geojson', data: world.borders },
       grat: { type: 'geojson', data: graticule() },
+      'tri-dem': demSource(),
+      'tri-dem-shade': demSource(),
     },
     layers: [
       { id: 'bg', type: 'background', paint: { 'background-color': '#050b16' } },
       { id: 'grat', type: 'line', source: 'grat', paint: { 'line-color': '#12233b', 'line-width': 0.8 } },
       { id: 'land', type: 'fill', source: 'land', paint: { 'fill-color': '#0f1d31', 'fill-outline-color': '#1f3555' } },
-      { id: 'coast', type: 'line', source: 'land', paint: { 'line-color': '#2b4a72', 'line-width': 1 } },
-      { id: 'borders', type: 'line', source: 'borders', paint: { 'line-color': '#24395a', 'line-width': 0.7, 'line-dasharray': [2, 2] } },
+      {
+        id: 'relief',
+        type: 'color-relief',
+        source: 'tri-dem-shade',
+        minzoom: 3,
+        paint: {
+          'color-relief-color': [
+            'interpolate',
+            ['linear'],
+            ['elevation'],
+            // sea blends into the background, land starts a clear step lighter so coastlines read at z4
+            -6000, '#03070f',
+            -200, '#050b16',
+            -1, '#081426',
+            0, '#13253b',
+            200, '#172b43',
+            500, '#1c334e',
+            1000, '#233d5b',
+            1800, '#2d4a6a',
+            2600, '#39597c',
+            3500, '#496b8f',
+            4500, '#5f82a8',
+          ],
+          'color-relief-opacity': ['interpolate', ['linear'], ['zoom'], 3, 0, 4, 1],
+        },
+      },
+      {
+        id: 'relief-shade',
+        type: 'hillshade',
+        source: 'tri-dem-shade',
+        minzoom: 3,
+        paint: {
+          'hillshade-exaggeration': 0.55,
+          'hillshade-shadow-color': '#000000',
+          'hillshade-highlight-color': '#6f93bd',
+          'hillshade-accent-color': '#0b1524',
+        },
+      },
+      // coarse 1:110M outline – drawn above the relief while zoomed out, gone before it visibly misaligns
+      {
+        id: 'coast',
+        type: 'line',
+        source: 'land',
+        maxzoom: 9,
+        paint: { 'line-color': '#2f5480', 'line-width': 1, 'line-opacity': ['interpolate', ['linear'], ['zoom'], 3, 0.95, 6, 0.6, 8, 0] },
+      },
+      {
+        id: 'borders',
+        type: 'line',
+        source: 'borders',
+        maxzoom: 9,
+        paint: { 'line-color': '#5b7aa3', 'line-width': 0.8, 'line-dasharray': [2, 2], 'line-opacity': ['interpolate', ['linear'], ['zoom'], 3, 0.6, 8, 0.25] },
+      },
     ],
   };
+  if (opts.terrain) style.terrain = { source: 'tri-dem', exaggeration: 1.35 };
+  return style;
 }

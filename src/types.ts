@@ -107,6 +107,8 @@ export interface SavedRoute {
   /** Full geometry incl. optional elevation */
   coords: LngLatEle[];
   routing: RoutingMode;
+  /** Routing mode per leg ('fix' = imported geometry); falls back to `routing` */
+  modes?: (RoutingMode | 'fix')[];
   createdAt: number;
   updatedAt: number;
   length: number; // km

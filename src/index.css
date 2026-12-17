@@ -303,10 +303,32 @@
 .poi-t { background: #e6ecf7; }
 .poi-finish { background: #ff6a3d; color: #fff; }
 
-.wp-marker { width: 18px; height: 18px; border-radius: 50%; background: #fff; border: 3px solid var(--wc, #2ee6ff); box-shadow: 0 4px 12px rgb(0 0 0 / .5); cursor: grab; display:grid; place-items:center; font: 800 9px/1 var(--font-mono); color:#04070d; }
+/* route planner */
+.wp-marker { width: 30px; height: 30px; display: grid; place-items: center; cursor: grab; outline: none; }
 .wp-marker:active { cursor: grabbing; }
-.wp-marker[data-kind="start"] { --wc: #4ade80; width: 24px; height: 24px; }
-.wp-marker[data-kind="end"] { --wc: #f87171; width: 24px; height: 24px; }
+.wp-marker[data-locked="true"] { cursor: pointer; }
+.wp-marker .wp-dot {
+  width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center;
+  font: 800 10px/1 var(--font-mono); color: #04070d; background: #fff; border: 3px solid var(--wc, #b4ff39);
+  box-shadow: 0 0 0 2px rgb(4 7 13 / .55), 0 6px 14px rgb(0 0 0 / .55);
+  transition: transform .25s var(--ease-spring), box-shadow .25s;
+}
+.wp-marker:hover .wp-dot, .wp-marker:focus-visible .wp-dot { transform: scale(1.18); }
+.wp-marker[data-selected="true"] .wp-dot { transform: scale(1.3); box-shadow: 0 0 0 3px #fff, 0 0 22px var(--wc, #b4ff39); }
+.wp-marker[data-kind="start"] .wp-dot { width: 24px; height: 24px; background: #22c55e; border: 3px solid #fff; }
+.wp-marker[data-kind="start"] .wp-dot::after { content: ""; margin-left: 2px; border-left: 7px solid #04070d; border-top: 4.5px solid transparent; border-bottom: 4.5px solid transparent; }
+.wp-marker[data-kind="end"] .wp-dot { width: 24px; height: 24px; border: 3px solid #fff; background: repeating-conic-gradient(#fff 0 25%, #04070d 0 50%) 50% / 8px 8px; }
+.wp-marker[data-kind="end"][data-loop="true"] { transform-origin: center; }
+.wp-marker[data-kind="end"][data-loop="true"] .wp-dot { width: 18px; height: 18px; }
+
+.km-marker {
+  font: 700 10px/16px var(--font-mono); padding: 0 5px; border-radius: 6px; pointer-events: none; white-space: nowrap;
+  color: #fff; background: rgb(4 7 13 / .82); border: 1px solid rgb(255 255 255 / .22); box-shadow: 0 4px 10px rgb(0 0 0 / .45);
+}
+[data-plan-edit="true"] .maplibregl-canvas-container.maplibregl-interactive { cursor: crosshair; }
+[data-plan-edit="true"] .maplibregl-canvas-container.maplibregl-interactive:active { cursor: grabbing; }
+/* keep attribution and scale clear of the profile dock */
+[data-dock="true"] .maplibregl-ctrl-bottom-right { bottom: var(--dock-h, 0px); transition: bottom .3s; }
 
 .pos-marker { width: 16px; height: 16px; border-radius: 50%; background: #fff; border: 3px solid var(--pc, #b4ff39); box-shadow: 0 0 0 6px color-mix(in oklab, var(--pc, #b4ff39) 30%, transparent), 0 0 24px var(--pc, #b4ff39); }
 

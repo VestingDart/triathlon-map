@@ -139,7 +139,7 @@ export function BaseMap({ styleId, globe, terrain, hillshade, initialView, class
   useEffect(() => {
     opts.current.terrain = terrain;
     const map = mapRef.current;
-    if (!map || !ctx.map || offlineRef.current) return;
+    if (!map || !ctx.map) return;
     try {
       if (terrain && map.getSource('tri-dem')) map.setTerrain({ source: 'tri-dem', exaggeration: 1.35 });
       else map.setTerrain(null);
@@ -176,22 +176,37 @@ export function BaseMap({ styleId, globe, terrain, hillshade, initialView, class
   );
 }
 
-/** Run `install` whenever the map or its style (re)loads. Return a cleanup to remove layers. */
+/**
+ * Run `install` whenever the map or its style (re)loads. Return a cleanup to remove layers.
+ *
+ * Installs as soon as the style document is parsed. `isStyleLoaded()` is not used for that: it also
+ * waits for every tile, and while a camera flight or an animated layer keeps the map busy the
+ * `idle` event can be seconds away – layers would pop in late or, after an unmount, leak.
+ */
 export function useMapInstall(install: (map: ML.Map) => void | (() => void), deps: unknown[]) {
   const { map, styleVersion } = useMapCtx();
   useEffect(() => {
     if (!map || !styleVersion) return;
     let cleanup: void | (() => void);
+    let settled = false;
     const run = () => {
+      if (settled) return;
       try {
         cleanup = install(map);
+        settled = true;
       } catch (e) {
+        // "Style is not done loading" → try again on the next styledata event
+        if (/not done loading/i.test(String((e as Error)?.message ?? e))) return;
+        settled = true;
         if (import.meta.env.DEV) console.warn('[map install]', e);
       }
+      map.off('styledata', run);
     };
-    if (map.isStyleLoaded()) run();
-    else map.once('idle', run);
+    map.on('styledata', run);
+    run();
     return () => {
+      settled = true;
+      map.off('styledata', run);
       try {
         if (typeof cleanup === 'function' && map.getStyle()) cleanup();
       } catch {

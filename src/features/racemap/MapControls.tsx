@@ -14,7 +14,7 @@ import { Switch } from '@/components/ui/inputs';
 // ---------------------------------------------------------------------------
 //  Basemap + layer popover
 // ---------------------------------------------------------------------------
-export function LayerPopover({ offline, onClose }: { offline: boolean; onClose: () => void }) {
+export function LayerPopover({ offline, onClose, variant = 'races' }: { offline: boolean; onClose: () => void; variant?: 'races' | 'routes' }) {
   const settings = useApp((s) => s.settings);
   const setSettings = useApp((s) => s.setSettings);
   const seasonTrip = useMapUi((s) => s.seasonTrip);
@@ -73,17 +73,21 @@ export function LayerPopover({ offline, onClose }: { offline: boolean; onClose: 
       {offline && (
         <p className="mt-3 flex items-start gap-2 rounded-xl border border-warn/25 bg-warn/10 px-3 py-2 text-[12px] text-ink-200">
           <WifiOff size={14} className="mt-0.5 shrink-0 text-warn" />
-          Keine Verbindung zu den Kartendiensten – es wird die eingebaute Weltkarte gezeigt.
+          Keine Verbindung zu den Kartendiensten – es wird die eingebaute Reliefkarte gezeigt.
         </p>
       )}
       <div className="divider my-4" />
       <div className="space-y-1">
-        <Switch checked={settings.terrain} onChange={(v) => setSettings({ terrain: v })} label="3D-Gelände" description={offline ? 'Benötigt Internet' : 'Berge plastisch, beim Neigen'} />
+        <Switch checked={settings.terrain} onChange={(v) => setSettings({ terrain: v })} label="3D-Gelände" description={offline ? 'Nutzt Online-Höhendaten' : 'Berge plastisch, beim Neigen'} />
         <Switch checked={settings.hillshade} onChange={(v) => setSettings({ hillshade: v })} label="Schummerung" description="Reliefschatten" />
         <Switch checked={settings.globe} onChange={(v) => setSettings({ globe: v })} label="Globus" description="Erdkugel beim Herauszoomen" />
-        <Switch checked={settings.showCourses} onChange={(v) => setSettings({ showCourses: v })} label="Radstrecken" />
-        <Switch checked={seasonTrip} onChange={setSeasonTrip} label="Saison-Reiseroute" description="Bögen zwischen deinen Rennen" />
-        <Switch checked={settings.labels} onChange={(v) => setSettings({ labels: v })} label="Namen anzeigen" />
+        {variant === 'races' && (
+          <>
+            <Switch checked={settings.showCourses} onChange={(v) => setSettings({ showCourses: v })} label="Radstrecken" />
+            <Switch checked={seasonTrip} onChange={setSeasonTrip} label="Saison-Reiseroute" description="Bögen zwischen deinen Rennen" />
+            <Switch checked={settings.labels} onChange={(v) => setSettings({ labels: v })} label="Namen anzeigen" />
+          </>
+        )}
       </div>
     </motion.div>
   );
@@ -92,7 +96,17 @@ export function LayerPopover({ offline, onClose }: { offline: boolean; onClose: 
 // ---------------------------------------------------------------------------
 //  Zoom / compass / tilt / fit controls
 // ---------------------------------------------------------------------------
-export function NavControls({ map, onFitAll, className }: { map: ML.Map | null; onFitAll: () => void; className?: string }) {
+export function NavControls({
+  map,
+  onFitAll,
+  className,
+  fitLabel = 'Alle Treffer zeigen',
+}: {
+  map: ML.Map | null;
+  onFitAll: () => void;
+  className?: string;
+  fitLabel?: string;
+}) {
   const [bearing, setBearing] = useState(0);
   const [pitch, setPitch] = useState(0);
   useEffect(() => {
@@ -128,7 +142,7 @@ export function NavControls({ map, onFitAll, className }: { map: ML.Map | null; 
       >
         <span className="font-display text-[13px] font-extrabold">{tilted ? '2D' : '3D'}</span>
       </CtrlBtn>
-      <CtrlBtn label="Alle Treffer zeigen" onClick={onFitAll}>
+      <CtrlBtn label={fitLabel} onClick={onFitAll}>
         <Maximize2 size={16} />
       </CtrlBtn>
     </div>

@@ -16,7 +16,11 @@ export interface FlyoverState {
   speed: number;
 }
 
-const BASE_KM_PER_SEC = 1.6;
+/** Anything with a line, cumulative km and elevations can be flown: race courses and planned routes */
+export type FlyTrack = Pick<CourseDetail, 'full' | 'dist' | 'ele'>;
+
+/** Base speed: long courses fly faster so a flight lasts roughly 40–110 s at 1× */
+const baseKmPerSec = (totalKm: number) => Math.min(1.6, Math.max(0.25, totalKm / 90));
 
 function lerpAngle(a: number, b: number, t: number) {
   const d = ((((b - a) % 360) + 540) % 360) - 180;
@@ -24,7 +28,7 @@ function lerpAngle(a: number, b: number, t: number) {
 }
 
 /** Camera flight along a course with a rider marker. */
-export function useFlyover(map: ML.Map | null, course: CourseDetail | null) {
+export function useFlyover(map: ML.Map | null, course: FlyTrack | null) {
   const [state, setState] = useState<FlyoverState>({ active: false, playing: false, km: 0, speed: 1 });
   const kmRef = useRef(0);
   const speedRef = useRef(1);
@@ -93,7 +97,7 @@ export function useFlyover(map: ML.Map | null, course: CourseDetail | null) {
     const tick = (t: number) => {
       const dt = Math.min(0.1, (t - last) / 1000);
       last = t;
-      kmRef.current = Math.min(total, kmRef.current + dt * BASE_KM_PER_SEC * speedRef.current);
+      kmRef.current = Math.min(total, kmRef.current + dt * baseKmPerSec(total) * speedRef.current);
       place(kmRef.current, dt);
       if (t - lastUi > 120) {
         lastUi = t;
@@ -133,7 +137,7 @@ export function useFlyover(map: ML.Map | null, course: CourseDetail | null) {
   return { state, start, stop, toggle, setSpeed, seek, savedView };
 }
 
-export function FlyoverHud({ fly, course, name }: { fly: ReturnType<typeof useFlyover>; course: CourseDetail; name: string }) {
+export function FlyoverHud({ fly, course, name }: { fly: ReturnType<typeof useFlyover>; course: FlyTrack; name: string }) {
   const total = course.dist[course.dist.length - 1];
   const km = fly.state.km;
   const ele = valueAtKm(course.dist, course.ele, km);

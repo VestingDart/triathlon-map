@@ -42,11 +42,11 @@ export function lineLengthKm(line: (LngLat | LngLatEle)[]): number {
 }
 
 /** Interpolate a position at distance `km` along a line with precomputed cumulative distances */
-export function pointAtKm(line: LngLat[], cum: number[], km: number): { pos: LngLat; index: number; t: number } {
+export function pointAtKm(line: (LngLat | LngLatEle)[], cum: number[], km: number): { pos: LngLat; index: number; t: number } {
   if (line.length === 0) return { pos: [0, 0], index: 0, t: 0 };
-  if (km <= 0) return { pos: line[0], index: 0, t: 0 };
+  if (km <= 0) return { pos: [line[0][0], line[0][1]], index: 0, t: 0 };
   const last = cum[cum.length - 1];
-  if (km >= last) return { pos: line[line.length - 1], index: line.length - 1, t: 0 };
+  if (km >= last) return { pos: [line[line.length - 1][0], line[line.length - 1][1]], index: line.length - 1, t: 0 };
   // binary search
   let lo = 0;
   let hi = cum.length - 1;
