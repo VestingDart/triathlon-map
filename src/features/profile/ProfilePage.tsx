@@ -101,7 +101,7 @@ function Personal({ className }: { className?: string }) {
   const [searchKey, setSearchKey] = useState(0); // remount the search to clear it after a pick
 
   return (
-    <Card className={className} title="Persönliches" subtitle="Für Altersklasse, Prognosen und Entfernungen" icon={User} accent="#93c5fd">
+    <Card level={2} className={className} title="Persönliches" subtitle="Für Altersklasse, Prognosen und Entfernungen" icon={User} accent="#93c5fd">
       <div className="grid gap-4 sm:grid-cols-2">
         <TextField label="Vorname" value={profile.name} onChange={(v) => setProfile({ name: v })} placeholder="z. B. Alex" />
         <Field label="Wertung">
@@ -183,7 +183,7 @@ function Performance({ className }: { className?: string }) {
 
   return (
     <Anchor id="leistung" className={className}>
-      <Card title="Leistungswerte" subtitle="Basis für Trainingszonen, Pacing und Rennprognosen" icon={Gauge} accent="#facc15">
+      <Card level={2} title="Leistungswerte" subtitle="Basis für Trainingszonen, Pacing und Rennprognosen" icon={Gauge} accent="#facc15">
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           <Discipline icon={Waves} color={DISCIPLINE_HEX.swim} title="Schwimmen" link={{ href: hrefFor('tools', 'swim'), label: 'CSS-Test auswerten' }}>
             <DurationField label="CSS / 100 m" mode="pace" value={profile.css} onChange={(v) => setProfile({ css: v })} hint="Schwellentempo im Becken" />
@@ -246,7 +246,7 @@ function Aero({ className }: { className?: string }) {
   }, [power, profile]);
 
   return (
-    <Card className={className} title="Rad & Aerodynamik" subtitle="Für alle Fahrzeit-Berechnungen" icon={Bike} accent={DISCIPLINE_HEX.bike}>
+    <Card level={2} className={className} title="Rad & Aerodynamik" subtitle="Für alle Fahrzeit-Berechnungen" icon={Bike} accent={DISCIPLINE_HEX.bike}>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3">
         <NumberField label="Radgewicht" value={profile.bikeWeight} onChange={(v) => setProfile({ bikeWeight: v })} unit="kg" min={5} max={20} step={0.1} digits={1} compact />
         <NumberField label="CdA" value={profile.cda} onChange={(v) => setProfile({ cda: v })} unit="m²" min={0.17} max={0.45} step={0.005} digits={3} compact />
@@ -286,7 +286,7 @@ function SettingsCard({ className }: { className?: string }) {
   const setSettings = useApp((s) => s.setSettings);
   return (
     <Anchor id="einstellungen" className={className}>
-      <Card title="Einstellungen" subtitle="Darstellung und Karte" icon={Settings2} accent="#c084fc" className="h-full">
+      <Card level={2} title="Einstellungen" subtitle="Darstellung und Karte" icon={Settings2} accent="#c084fc" className="h-full">
         <div className="grid gap-6 md:grid-cols-2">
           <div>
             <div className="mb-2 text-[12px] font-bold tracking-wide text-ink-400 uppercase">Darstellung</div>
@@ -409,7 +409,7 @@ function DataCard({ className }: { className?: string }) {
 
   return (
     <Anchor id="daten" className={className}>
-      <Card title="Daten & Backup" subtitle="Alles liegt lokal in diesem Browser" icon={Database} accent="#2ee6ff">
+      <Card level={2} title="Daten & Backup" subtitle="Alles liegt lokal in diesem Browser" icon={Database} accent="#2ee6ff">
         <div className="grid gap-6 lg:grid-cols-2">
           <div>
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
@@ -545,7 +545,7 @@ const SOURCES: { group: string; items: { name: string; text: string; href: strin
 function About({ className }: { className?: string }) {
   return (
     <Anchor id="quellen" className={className}>
-      <Card title="Über TriAtlas" subtitle="Quellen, Lizenzen und Hinweise" icon={Info} accent="#9aa7c2">
+      <Card level={2} title="Über TriAtlas" subtitle="Quellen, Lizenzen und Hinweise" icon={Info} accent="#9aa7c2">
         <p className="max-w-3xl text-[13.5px] leading-relaxed text-ink-300">
           TriAtlas ist ein unabhängiges All-in-one für Triathlet:innen. Alle Prognosen beruhen auf nachvollziehbaren Formeln – Radphysik, VDOT, CSS und klassische Trainingszonen.{' '}
           <b className="text-white">Keine KI.</b>

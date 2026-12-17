@@ -7,7 +7,7 @@ import { speedForPower } from '@/lib/physics';
 import { CAT_COLORS, detectClimbs } from '@/lib/climbs';
 import { scaleProfileToGain } from '@/data/courses';
 import { fmtDuration, fmtKm, fmtNum, fmtPace } from '@/lib/format';
-import { Badge, DisciplineIcon } from '@/components/ui/primitives';
+import { Badge, DisciplineIcon, ScrollX } from '@/components/ui/primitives';
 
 function capZone(cat: Race['cat']) {
   // which heart-rate zone is the ceiling for a well paced race
@@ -84,7 +84,15 @@ export function Pacing({ race, pred, course, profile }: { race: Race; pred: Pred
             color={DISCIPLINE_HEX.swim}
             items={[
               { range: 'Start bis 200 m', text: 'kontrolliert schnell, freies Wasser suchen' },
-              { range: 'Hauptteil', text: race.swim.venue === 'meer' ? 'Rhythmus finden, alle 6 Züge orientieren (Wellen!)' : race.swim.venue === 'fluss' ? 'Strömung und Wasserschatten nutzen' : 'Wasserschatten nutzen, alle 8–10 Züge orientieren' },
+              {
+                range: 'Hauptteil',
+                text:
+                  race.swim.venue === 'meer'
+                    ? 'Rhythmus finden, alle 6 Züge orientieren (Wellen!)'
+                    : race.swim.venue === 'fluss'
+                      ? 'Strömung und Wasserschatten nutzen'
+                      : 'Wasserschatten nutzen, alle 8–10 Züge orientieren',
+              },
               { range: 'Letzte 200 m', text: 'Beine aktivieren, Kreislauf auf das Rad vorbereiten' },
             ]}
           />
@@ -147,7 +155,7 @@ export function Pacing({ race, pred, course, profile }: { race: Race; pred: Pred
             <Mountain size={16} className="text-ink-300" /> Anstiege der Radstrecke
           </h3>
           <p className="mb-4 text-[12.5px] text-ink-400">Mit Leistungsdeckel {fmtNum(climbCap)} W – aus dem Streckenprofil erkannt</p>
-          <div className="-mx-2 overflow-x-auto">
+          <ScrollX label="Anstiege der Radstrecke" className="-mx-2">
             <table className="w-full min-w-[520px] text-[13.5px]">
               <thead className="text-left text-[11.5px] font-semibold text-ink-400">
                 <tr>
@@ -178,7 +186,7 @@ export function Pacing({ race, pred, course, profile }: { race: Race; pred: Pred
                 ))}
               </tbody>
             </table>
-          </div>
+          </ScrollX>
         </section>
       )}
     </div>

@@ -1,19 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import {
-  AlertTriangle,
-  CalendarDays,
-  CalendarPlus,
-  CheckCircle2,
-  Download,
-  FlagTriangleRight,
-  Info,
-  MapPinned,
-  Medal,
-  Plus,
-  StickyNote,
-  Trash2,
-} from 'lucide-react';
+import { AlertTriangle, CalendarDays, CalendarPlus, CheckCircle2, Download, FlagTriangleRight, Info, MapPinned, Medal, Plus, StickyNote, Trash2 } from 'lucide-react';
 import { Page } from '@/components/layout/Page';
 import { Badge, Button, Card, EmptyState, IconButton, PageHeader, cx } from '@/components/ui/primitives';
 import { DurationField, Segmented, TextArea } from '@/components/ui/inputs';
@@ -77,7 +64,7 @@ function Timeline({ items, segments, start, end }: { items: Item[]; segments: Ph
     return items
       .filter((i) => i.date >= start && i.date <= end)
       .map((it) => {
-        const cx = (((it.date.getTime() - start.getTime()) / span) * w);
+        const cx = ((it.date.getTime() - start.getTime()) / span) * w;
         const lw = Math.min(w < 760 ? 118 : 170, shortName(it.race.name).length * 6.9 + 14);
         const left = cx - lw / 2;
         let row = rowsEnd.findIndex((r) => r < left - 8);
@@ -132,7 +119,10 @@ function Timeline({ items, segments, start, end }: { items: Item[]; segments: Ph
                 </span>
                 <span className="w-px bg-white/25" style={{ height: 4 + row * ROW_H }} />
                 <span
-                  className={cx('grid place-items-center rounded-full border-2 border-ink-900 font-display font-extrabold text-ink-900 transition-transform group-hover:scale-110', big ? 'h-8 w-8 text-[15px]' : 'h-6 w-6 text-[12px]')}
+                  className={cx(
+                    'grid place-items-center rounded-full border-2 border-ink-900 font-display font-extrabold text-ink-900 transition-transform group-hover:scale-110',
+                    big ? 'h-8 w-8 text-[15px]' : 'h-6 w-6 text-[12px]',
+                  )}
                   style={{ background: it.entry.status === 'abgesagt' ? '#475569' : color, boxShadow: `0 0 18px -2px ${color}` }}
                 >
                   {it.entry.priority}
@@ -166,7 +156,11 @@ function Timeline({ items, segments, start, end }: { items: Item[]; segments: Ph
         {/* month axis */}
         <div className="relative mt-2 h-5">
           {months.map((m) => (
-            <div key={m.d.toISOString()} className="absolute top-0 border-l border-white/[0.08] pl-1.5 text-[11px] font-semibold whitespace-nowrap text-ink-400" style={{ left: `${m.left}%`, width: `${m.width}%` }}>
+            <div
+              key={m.d.toISOString()}
+              className="absolute top-0 border-l border-white/[0.08] pl-1.5 text-[11px] font-semibold whitespace-nowrap text-ink-400"
+              style={{ left: `${m.left}%`, width: `${m.width}%` }}
+            >
               {MONTHS_SHORT[m.d.getMonth()]}
               {(() => {
                 const px = (m.width / 100) * (width || 1000);
@@ -293,7 +287,10 @@ function SeasonCard({ it, index }: { it: Item; index: number }) {
               role="radio"
               aria-checked={on}
               onClick={() => set({ status: s.value })}
-              className={cx('inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-[12.5px] font-semibold transition-colors', on ? 'border-white/30 bg-white/[0.1] text-white' : 'border-white/[0.08] text-ink-400 hover:text-ink-200')}
+              className={cx(
+                'inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-[12.5px] font-semibold transition-colors',
+                on ? 'border-white/30 bg-white/[0.1] text-white' : 'border-white/[0.08] text-ink-400 hover:text-ink-200',
+              )}
             >
               <span className="h-2 w-2 rounded-full" style={{ background: s.color }} />
               {s.label}
@@ -320,7 +317,14 @@ function SeasonCard({ it, index }: { it: Item; index: number }) {
       <AnimatePresence initial={false}>
         {notesOpen && (
           <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
-            <TextArea className="mt-3" label="Notizen" value={it.entry.notes ?? ''} onChange={(v) => set({ notes: v })} placeholder="Anreise, Unterkunft, Startnummer, Ziele …" rows={2} />
+            <TextArea
+              className="mt-3"
+              label="Notizen"
+              value={it.entry.notes ?? ''}
+              onChange={(v) => set({ notes: v })}
+              placeholder="Anreise, Unterkunft, Startnummer, Ziele …"
+              rows={2}
+            />
           </motion.div>
         )}
       </AnimatePresence>
@@ -417,7 +421,13 @@ export default function SeasonPage(_props: { param: string | null }) {
       })),
       'TriAtlas Saison',
     );
-    exportFile({ title: 'Saison als Kalender', filename: 'triatlas-saison.ics', mime: 'text/calendar', content: ics, hint: 'Importiere die Datei in Google Kalender, Apple Kalender oder Outlook – inklusive Erinnerung eine Woche vorher.' });
+    exportFile({
+      title: 'Saison als Kalender',
+      filename: 'triatlas-saison.ics',
+      mime: 'text/calendar',
+      content: ics,
+      hint: 'Importiere die Datei in Google Kalender, Apple Kalender oder Outlook – inklusive Erinnerung eine Woche vorher.',
+    });
   };
 
   const suggestions = FEATURED_IDS.filter((id) => !items.some((i) => i.race.id === id))
@@ -453,6 +463,7 @@ export default function SeasonPage(_props: { param: string | null }) {
       {items.length === 0 ? (
         <Card className="overflow-hidden p-0">
           <EmptyState
+            level={2}
             icon={CalendarPlus}
             title="Deine Saison ist noch leer"
             text="Füge Rennen über die Rennkarte hinzu oder starte mit einem Klassiker. Countdown, Periodisierung und Race-Day-Planung entstehen automatisch."
@@ -485,13 +496,19 @@ export default function SeasonPage(_props: { param: string | null }) {
               <div className="flex items-center gap-4">
                 {current ? (
                   <>
-                    <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl text-[13px] font-extrabold" style={{ background: PHASES[current.phase].color, color: PHASES[current.phase].text }}>
+                    <span
+                      className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl text-[13px] font-extrabold"
+                      style={{ background: PHASES[current.phase].color, color: PHASES[current.phase].text }}
+                    >
                       {PHASES[current.phase].short}
                     </span>
                     <div>
                       <div className="text-[12px] font-semibold text-ink-400">Aktuelle Phase{currentRace ? ` · Ziel: ${currentRace.race.name}` : ''}</div>
                       <div className="text-[18px] font-bold text-white">
-                        {PHASES[current.phase].label} <span className="text-ink-400">· Woche {phaseWeek} von {phaseWeeks}</span>
+                        {PHASES[current.phase].label}{' '}
+                        <span className="text-ink-400">
+                          · Woche {phaseWeek} von {phaseWeeks}
+                        </span>
                       </div>
                       <div className="text-[13px] text-ink-400">{PHASES[current.phase].desc}</div>
                     </div>
@@ -555,4 +572,3 @@ export default function SeasonPage(_props: { param: string | null }) {
     </Page>
   );
 }
-

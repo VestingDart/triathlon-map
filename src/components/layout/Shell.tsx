@@ -52,9 +52,7 @@ function SideLink({ item, active, preload }: { item: NavItem; active: boolean; p
       )}
       <Icon size={18} strokeWidth={2.1} className="shrink-0 transition-colors" style={active ? { color: item.color } : undefined} />
       <span className="truncate">{item.label}</span>
-      {item.preview && (
-        <span className="ml-auto rounded-md border border-white/10 px-1.5 text-[10px] font-bold tracking-wide text-ink-400 uppercase">Vorschau</span>
-      )}
+      {item.preview && <span className="ml-auto rounded-md border border-white/10 px-1.5 text-[10px] font-bold tracking-wide text-ink-400 uppercase">Vorschau</span>}
     </a>
   );
 }
@@ -92,7 +90,7 @@ function NextRaceMini() {
 export function Sidebar({ page, preload }: { page: PageId; preload: Preload }) {
   const setPalette = useUi((s) => s.setPalette);
   return (
-    <aside className="relative z-30 hidden w-[264px] shrink-0 flex-col border-r border-white/[0.06] bg-ink-900/70 backdrop-blur-xl lg:flex">
+    <aside aria-label="Seitenleiste" className="relative z-30 hidden w-[264px] shrink-0 flex-col border-r border-white/[0.06] bg-ink-900/70 backdrop-blur-xl lg:flex">
       <a href={hrefFor('cockpit')} className="flex h-[76px] items-center gap-3 px-6">
         <LogoMark size={34} />
         <Wordmark />
@@ -145,11 +143,7 @@ export function MobileTopBar({ page }: { page: PageId }) {
           <div className="font-display text-[19px] leading-none font-bold text-white italic uppercase">{item.label}</div>
         </div>
       </div>
-      <button
-        onClick={() => setPalette(true)}
-        aria-label="Suchen"
-        className="grid h-10 w-10 place-items-center rounded-xl border border-white/10 bg-white/[0.05] text-ink-200"
-      >
+      <button onClick={() => setPalette(true)} aria-label="Suchen" className="grid h-10 w-10 place-items-center rounded-xl border border-white/10 bg-white/[0.05] text-ink-200">
         <Search size={18} />
       </button>
     </header>
@@ -160,10 +154,7 @@ export function MobileTabBar({ page, preload }: { page: PageId; preload: Preload
   const setMore = useUi((s) => s.setMore);
   const moreActive = !MOBILE_TABS.includes(page);
   return (
-    <nav
-      aria-label="Hauptnavigation"
-      className="glass-strong fixed inset-x-2 bottom-[calc(var(--safe-bottom)+8px)] z-50 grid grid-cols-5 rounded-[22px] p-1.5 lg:hidden"
-    >
+    <nav aria-label="Hauptnavigation" className="glass-strong fixed inset-x-2 bottom-[calc(var(--safe-bottom)+8px)] z-50 grid grid-cols-5 rounded-[22px] p-1.5 lg:hidden">
       {MOBILE_TABS.map((id) => {
         const n = navItem(id);
         const active = page === id;
@@ -177,11 +168,7 @@ export function MobileTabBar({ page, preload }: { page: PageId; preload: Preload
             className={cx('relative flex h-14 flex-col items-center justify-center gap-1 rounded-2xl text-[10.5px] font-bold', active ? 'text-white' : 'text-ink-400')}
           >
             {active && (
-              <motion.span
-                layoutId="tab-active"
-                className="absolute inset-0 -z-10 rounded-2xl bg-white/[0.09]"
-                transition={{ type: 'spring', stiffness: 500, damping: 40 }}
-              />
+              <motion.span layoutId="tab-active" className="absolute inset-0 -z-10 rounded-2xl bg-white/[0.09]" transition={{ type: 'spring', stiffness: 500, damping: 40 }} />
             )}
             <Icon size={20} strokeWidth={2.1} style={active ? { color: n.color } : undefined} />
             {n.short ?? n.label}
@@ -214,15 +201,9 @@ export function MoreSheet({ page }: { page: PageId }) {
               key={n.id}
               href={hrefFor(n.id)}
               onClick={() => setMore(false)}
-              className={cx(
-                'card card-hover flex flex-col gap-2 p-4',
-                page === n.id && 'border-white/25 bg-white/[0.08]',
-              )}
+              className={cx('card card-hover flex flex-col gap-2 p-4', page === n.id && 'border-white/25 bg-white/[0.08]')}
             >
-              <span
-                className="grid h-10 w-10 place-items-center rounded-xl"
-                style={{ color: n.color, background: `color-mix(in oklab, ${n.color} 14%, transparent)` }}
-              >
+              <span className="grid h-10 w-10 place-items-center rounded-xl" style={{ color: n.color, background: `color-mix(in oklab, ${n.color} 14%, transparent)` }}>
                 <Icon size={20} />
               </span>
               <span className="text-[14.5px] font-bold text-white">

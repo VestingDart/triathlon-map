@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Clock, Gauge, Sparkles } from 'lucide-react';
 import { DurationField, NumberField, Segmented, Slider } from '@/components/ui/inputs';
-import { Badge, Button, cx } from '@/components/ui/primitives';
+import { Badge, Button, cx, ScrollX } from '@/components/ui/primitives';
 import { SplitBar } from '@/components/charts/SplitBar';
 import { useApp } from '@/store/app';
 import type { DistanceCat } from '@/types';
@@ -119,7 +119,16 @@ export default function SplitsTool() {
                   <DurationField label="T1" value={parts.t1} onChange={(v) => setParts((p) => ({ ...p, t1: v }))} />
                   <DurationField label="T2" value={parts.t2} onChange={(v) => setParts((p) => ({ ...p, t2: v }))} />
                 </div>
-                <Slider label="Rad-Schnitt" min={18} max={48} step={0.1} value={parts.bikeSpeed} onChange={(v) => setParts((p) => ({ ...p, bikeSpeed: v }))} color="var(--color-bike)" format={(v) => `${fmtNum(v, 1)} km/h`} />
+                <Slider
+                  label="Rad-Schnitt"
+                  min={18}
+                  max={48}
+                  step={0.1}
+                  value={parts.bikeSpeed}
+                  onChange={(v) => setParts((p) => ({ ...p, bikeSpeed: v }))}
+                  color="var(--color-bike)"
+                  format={(v) => `${fmtNum(v, 1)} km/h`}
+                />
                 <DurationField label="Lauf-Pace" mode="pace" suffix="/km" value={parts.runPace} onChange={(v) => setParts((p) => ({ ...p, runPace: v }))} />
               </div>
             )}
@@ -160,15 +169,11 @@ export default function SplitsTool() {
             )}
           </div>
         </div>
-        <SplitBar
-          className="mt-6"
-          parts={rows.map((r) => ({ id: r.id, label: r.label, value: r.time }))}
-          format={(s) => fmtDuration(s, { noSeconds: s >= 3600 })}
-        />
+        <SplitBar className="mt-6" parts={rows.map((r) => ({ id: r.id, label: r.label, value: r.time }))} format={(s) => fmtDuration(s, { noSeconds: s >= 3600 })} />
       </Panel>
 
       <Panel title="Splits & Tempo" icon={Gauge} sub={mode === 'ziel' ? 'Benötigtes Tempo für deine Zielzeit – verglichen mit deinem Profil' : undefined}>
-        <div className="-mx-2 overflow-x-auto">
+        <ScrollX label="Splits und Tempo" className="-mx-2">
           <table className="w-full min-w-[520px] text-left text-[13.5px]">
             <thead className="text-[11.5px] font-semibold text-ink-400">
               <tr>
@@ -203,7 +208,7 @@ export default function SplitsTool() {
               })}
             </tbody>
           </table>
-        </div>
+        </ScrollX>
         {pred.notes.length > 0 && mode === 'profil' && (
           <div className="mt-4 flex flex-wrap gap-2">
             {pred.notes.map((n) => (

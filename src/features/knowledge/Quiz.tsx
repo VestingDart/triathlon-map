@@ -127,7 +127,7 @@ export function Quiz() {
           <GraduationCap size={18} className="text-[#c084fc]" />
           {done ? 'Auswertung' : `Frage ${i + 1} von ${ROUND}`}
         </div>
-        <div className="flex items-center gap-1.5" aria-label={`${score} von ${ROUND} richtig`}>
+        <div className="flex items-center gap-1.5" role="img" aria-label={`${score} von ${ROUND} richtig`}>
           {round.map((q, k) => {
             const p = picked[k];
             const ok = p !== null && p === q.a[0];

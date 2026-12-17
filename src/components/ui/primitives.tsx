@@ -1,4 +1,4 @@
-import { forwardRef, useId, type ButtonHTMLAttributes, type ReactNode, type CSSProperties } from 'react';
+import { createElement, forwardRef, useId, type ButtonHTMLAttributes, type ReactNode, type CSSProperties } from 'react';
 import type { LucideIcon } from 'lucide-react';
 import { Bike, Footprints, Waves } from 'lucide-react';
 
@@ -82,9 +82,7 @@ export function IconButton({
       className={cx(
         'inline-grid shrink-0 place-items-center border transition-all duration-200 active:scale-95',
         dim,
-        active
-          ? 'border-white/30 bg-white/[0.14] text-white'
-          : 'border-white/[0.08] bg-white/[0.04] text-ink-200 hover:border-white/20 hover:bg-white/[0.09] hover:text-white',
+        active ? 'border-white/30 bg-white/[0.14] text-white' : 'border-white/[0.08] bg-white/[0.04] text-ink-200 hover:border-white/20 hover:bg-white/[0.09] hover:text-white',
         className,
       )}
       {...rest}
@@ -108,10 +106,13 @@ export function Card({
   hover,
   style,
   accent,
+  level = 3,
 }: {
   children?: ReactNode;
   className?: string;
   title?: ReactNode;
+  /** heading level of the title: 2 when the card is a top-level section of its page */
+  level?: 2 | 3;
   subtitle?: ReactNode;
   icon?: LucideIcon;
   action?: ReactNode;
@@ -134,7 +135,7 @@ export function Card({
               </span>
             )}
             <div className="min-w-0">
-              {title && <h3 className="truncate text-[15px] font-semibold text-white">{title}</h3>}
+              {title && createElement(`h${level}`, { className: 'truncate text-[15px] font-semibold text-white' }, title)}
               {subtitle && <p className="truncate text-[12.5px] text-ink-400">{subtitle}</p>}
             </div>
           </div>
@@ -183,17 +184,16 @@ export function SectionTitle({ children, action, className }: { children: ReactN
 // ---------------------------------------------------------------------------
 //  Small atoms
 // ---------------------------------------------------------------------------
-export function Badge({
-  children,
-  color,
-  className,
-  solid,
-}: {
-  children: ReactNode;
-  color?: string;
-  className?: string;
-  solid?: boolean;
-}) {
+/** Horizontally scrollable area for wide tables on phones; focusable so it can be scrolled with the keyboard */
+export function ScrollX({ label, className, children }: { label: string; className?: string; children: ReactNode }) {
+  return (
+    <div role="region" aria-label={label} tabIndex={0} className={cx('overflow-x-auto rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-white/40', className)}>
+      {children}
+    </div>
+  );
+}
+
+export function Badge({ children, color, className, solid }: { children: ReactNode; color?: string; className?: string; solid?: boolean }) {
   return (
     <span
       className={cx(
@@ -215,12 +215,7 @@ export function Badge({
 }
 
 export function Dot({ color, size = 8, glow }: { color: string; size?: number; glow?: boolean }) {
-  return (
-    <span
-      className="inline-block shrink-0 rounded-full"
-      style={{ width: size, height: size, background: color, boxShadow: glow ? `0 0 10px ${color}` : undefined }}
-    />
-  );
+  return <span className="inline-block shrink-0 rounded-full" style={{ width: size, height: size, background: color, boxShadow: glow ? `0 0 10px ${color}` : undefined }} />;
 }
 
 export function Chip({
@@ -289,12 +284,15 @@ export function EmptyState({
   text,
   action,
   className,
+  level = 3,
 }: {
   icon: LucideIcon;
   title: string;
   text?: ReactNode;
   action?: ReactNode;
   className?: string;
+  /** heading level of the title: 2 when the empty state stands directly under the page title */
+  level?: 2 | 3;
 }) {
   return (
     <div className={cx('flex flex-col items-center justify-center px-6 py-12 text-center', className)}>
@@ -304,7 +302,7 @@ export function EmptyState({
           <Icon size={28} strokeWidth={1.8} />
         </div>
       </div>
-      <h3 className="font-display text-[22px] font-bold text-white italic uppercase">{title}</h3>
+      {createElement(`h${level}`, { className: 'font-display text-[22px] font-bold text-white italic uppercase' }, title)}
       {text && <p className="mt-2 max-w-sm text-[14px] text-ink-400">{text}</p>}
       {action && <div className="mt-5">{action}</div>}
     </div>

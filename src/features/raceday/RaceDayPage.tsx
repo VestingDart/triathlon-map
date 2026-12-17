@@ -153,6 +153,7 @@ export default function RaceDayPage(_props: { param: string | null }) {
         {header}
         <div className="card">
           <EmptyState
+            level={2}
             icon={FlagTriangleRight}
             title="Welches Rennen steht an?"
             text="Wähle ein Rennen – Zeitplan, Pacing, Verpflegung und Checkliste werden automatisch erstellt."

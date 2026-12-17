@@ -692,7 +692,7 @@ export function PlanPanel(props: PlanPanelProps) {
             <div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl" style={{ background: `color-mix(in oklab, ${color} 16%, transparent)`, color }}>
               <MousePointerClick size={26} />
             </div>
-            <h3 className="mt-3 font-display text-[19px] font-bold text-white">Klick in die Karte</h3>
+            <h2 className="mt-3 font-display text-[19px] font-bold text-white">Klick in die Karte</h2>
             <p className="mx-auto mt-1 max-w-[290px] text-[12.5px] leading-relaxed text-ink-300">
               Der erste Klick setzt den Start, jeder weitere hängt einen Abschnitt an. Punkte lassen sich ziehen – ziehst du an der Linie, entsteht ein Zwischenpunkt.
             </p>

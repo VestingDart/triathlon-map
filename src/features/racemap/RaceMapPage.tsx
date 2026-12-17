@@ -470,6 +470,7 @@ export default function RaceMapPage({ param }: { param: string | null }) {
 
   const emptyState = (
     <EmptyState
+      level={2}
       icon={MapPinned}
       title="Keine Treffer"
       text="Kein Rennen passt zu Suche und Filtern."
@@ -529,6 +530,7 @@ export default function RaceMapPage({ param }: { param: string | null }) {
       {/* ---------------- desktop: list / detail panel ---------------- */}
       {isDesktop && (
         <motion.aside
+          aria-label="Rennliste"
           className="glass-strong absolute top-4 bottom-4 left-4 z-20 flex flex-col overflow-hidden rounded-[28px]"
           style={{ width: PANEL_W }}
           initial={false}

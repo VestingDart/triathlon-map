@@ -18,8 +18,9 @@
   --color-ink-750: #101a2c;
   --color-ink-700: #162238;
   --color-ink-600: #22304b;
-  --color-ink-500: #3a4a69;
-  --color-ink-400: #6b7a99;
+  /* 400 and 500 carry secondary text: both keep at least 4.5:1 on the dark surfaces (WCAG AA) */
+  --color-ink-500: #7381a1;
+  --color-ink-400: #8592b0;
   --color-ink-300: #9aa7c2;
   --color-ink-200: #c7d1e4;
   --color-ink-100: #e6ecf7;

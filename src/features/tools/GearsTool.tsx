@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Cog, Grid3x3 } from 'lucide-react';
 import { Select, Slider } from '@/components/ui/inputs';
-import { cx } from '@/components/ui/primitives';
+import { cx, ScrollX } from '@/components/ui/primitives';
 import { fmtNum } from '@/lib/format';
 import { useElementSize } from '@/lib/hooks';
 import { InputGroup, Note, Panel, ResultTile, ToolLayout } from './common';
@@ -32,7 +32,19 @@ const TIRES: Record<string, number> = {
 const RING_COLORS = ['#b4ff39', '#2ee6ff'];
 
 /** Gear dot plot: every combination on a speed axis, one row per chainring */
-function GearChart({ rings, cogs, speed, target, cross }: { rings: number[]; cogs: number[]; speed: (r: number, c: number) => number; target: number; cross: (ri: number, ci: number) => boolean }) {
+function GearChart({
+  rings,
+  cogs,
+  speed,
+  target,
+  cross,
+}: {
+  rings: number[];
+  cogs: number[];
+  speed: (r: number, c: number) => number;
+  target: number;
+  cross: (ri: number, ci: number) => boolean;
+}) {
   const [ref, { width }] = useElementSize<HTMLDivElement>();
   const [hover, setHover] = useState<string | null>(null);
   const all = rings.flatMap((r) => cogs.map((c) => speed(r, c)));
@@ -87,11 +99,16 @@ function GearChart({ rings, cogs, speed, target, cross }: { rings: number[]; cog
           const [r, c] = hover.split('-').map(Number);
           const v = speed(r, c);
           return (
-            <div className="pointer-events-none absolute -top-2 z-10 rounded-lg border border-white/10 bg-ink-900/95 px-2.5 py-1.5 text-[12px] whitespace-nowrap shadow-xl" style={{ left: Math.min(Math.max(0, sx(v) - 60), Math.max(0, width - 150)) }}>
+            <div
+              className="pointer-events-none absolute -top-2 z-10 rounded-lg border border-white/10 bg-ink-900/95 px-2.5 py-1.5 text-[12px] whitespace-nowrap shadow-xl"
+              style={{ left: Math.min(Math.max(0, sx(v) - 60), Math.max(0, width - 150)) }}
+            >
               <b className="text-white">
                 {r} × {c}
               </b>{' '}
-              <span className="text-ink-300">· {fmtNum(v, 1)} km/h · Übersetzung {fmtNum(r / c, 2)}</span>
+              <span className="text-ink-300">
+                · {fmtNum(v, 1)} km/h · Übersetzung {fmtNum(r / c, 2)}
+              </span>
             </div>
           );
         })()}
@@ -124,7 +141,7 @@ export default function GearsTool() {
     return b;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [rings, cogs, circ, cad, target]);
-  const cadAtTarget = (target / ((best.r / best.c) * circ * 0.06)) || 0;
+  const cadAtTarget = target / ((best.r / best.c) * circ * 0.06) || 0;
 
   return (
     <ToolLayout
@@ -146,8 +163,18 @@ export default function GearsTool() {
         <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
           <ResultTile label="Passender Gang" value={`${best.r}×${best.c}`} color="#ffffff" sub={`${fmtNum(speed(best.r, best.c), 1)} km/h bei ${cad} U/min`} />
           <ResultTile label="Kadenz bei Zieltempo" value={fmtNum(cadAtTarget)} unit="U/min" sub={`im Gang ${best.r}×${best.c}`} />
-          <ResultTile label="Schnellster Gang" value={fmtNum(speed(rings[0], cogs[0]), 1)} unit="km/h" sub={`${rings[0]}×${cogs[0]} · Entfaltung ${fmtNum((rings[0] / cogs[0]) * circ, 2)} m`} />
-          <ResultTile label="Leichtester Gang" value={fmtNum(speed(rings[rings.length - 1], cogs[cogs.length - 1]), 1)} unit="km/h" sub={`${rings[rings.length - 1]}×${cogs[cogs.length - 1]} · Übersetzung ${fmtNum(rings[rings.length - 1] / cogs[cogs.length - 1], 2)}`} />
+          <ResultTile
+            label="Schnellster Gang"
+            value={fmtNum(speed(rings[0], cogs[0]), 1)}
+            unit="km/h"
+            sub={`${rings[0]}×${cogs[0]} · Entfaltung ${fmtNum((rings[0] / cogs[0]) * circ, 2)} m`}
+          />
+          <ResultTile
+            label="Leichtester Gang"
+            value={fmtNum(speed(rings[rings.length - 1], cogs[cogs.length - 1]), 1)}
+            unit="km/h"
+            sub={`${rings[rings.length - 1]}×${cogs[cogs.length - 1]} · Übersetzung ${fmtNum(rings[rings.length - 1] / cogs[cogs.length - 1], 2)}`}
+          />
         </div>
       </Panel>
       <Panel title="Gangübersicht" icon={Cog} sub={`Geschwindigkeit je Gang bei ${cad} U/min · offene Punkte = Schräglauf vermeiden · gestrichelt = Wunschtempo`}>
@@ -162,8 +189,12 @@ export default function GearsTool() {
           </div>
         )}
       </Panel>
-      <Panel title="Ganztabelle" icon={Grid3x3} sub="km/h und Gangsprung zum nächsten Ritzel">
-        <div className="-mx-2 overflow-x-auto">
+      <Panel
+        title="Ganztabelle"
+        icon={Grid3x3}
+        sub={rings.length > 1 ? 'km/h und Gangsprung zum nächsten Ritzel · blasse Werte = Schräglauf' : 'km/h und Gangsprung zum nächsten Ritzel'}
+      >
+        <ScrollX label="Ganztabelle" className="-mx-2">
           <table className="w-full min-w-[420px] text-[13px]">
             <thead className="text-[11.5px] font-semibold text-ink-400">
               <tr>
@@ -183,7 +214,7 @@ export default function GearsTool() {
                   {rings.map((r, ri) => {
                     const isBest = r === best.r && c === best.c;
                     return (
-                      <td key={r} className={cx('px-2 py-1.5 text-right tabular', cross(ri, ci) ? 'text-ink-600' : 'text-ink-100', isBest && 'font-bold')}>
+                      <td key={r} className={cx('px-2 py-1.5 text-right tabular', cross(ri, ci) ? 'text-ink-500' : 'text-ink-100', isBest && 'font-bold')}>
                         <span className={cx(isBest && 'rounded-md bg-white px-1.5 py-0.5 text-ink-900')}>{fmtNum(speed(r, c), 1)}</span>
                       </td>
                     );
@@ -193,9 +224,11 @@ export default function GearsTool() {
               ))}
             </tbody>
           </table>
-        </div>
+        </ScrollX>
       </Panel>
-      <Note>Für flache Triathlon-Kurse sind große Blätter (52/36 oder 54/41) mit engen Kassetten ideal; für Bergrennen wie Embrunman oder Norseman eine 11–34 oder kleinere Blätter.</Note>
+      <Note>
+        Für flache Triathlon-Kurse sind große Blätter (52/36 oder 54/41) mit engen Kassetten ideal; für Bergrennen wie Embrunman oder Norseman eine 11–34 oder kleinere Blätter.
+      </Note>
     </ToolLayout>
   );
 }

@@ -373,7 +373,7 @@ function FitnessChart({ days }: { days: Day[] }) {
         {ticks.map((t) => (
           <g key={t}>
             <line x1={padL} x2={W - padR} y1={y1(t)} y2={y1(t)} stroke="rgb(255 255 255 / 0.06)" />
-            <text x={padL - 8} y={y1(t) + 4} textAnchor="end" fill="#6b7a99" fontSize={11} className="tabular">
+            <text x={padL - 8} y={y1(t) + 4} textAnchor="end" fill="#8592b0" fontSize={11} className="tabular">
               {t}
             </text>
           </g>
@@ -402,17 +402,17 @@ function FitnessChart({ days }: { days: Day[] }) {
         <rect x={padL} width={W - padL - padR} y={y2(25)} height={y2(5) - y2(25)} fill="rgb(255 255 255 / 0.025)" />
         <rect x={padL} width={W - padL - padR} y={y2(-10)} height={y2(-30) - y2(-10)} fill="rgb(255 255 255 / 0.045)" />
         <rect x={padL} width={W - padL - padR} y={y2(-30)} height={y2(F_LO) - y2(-30)} fill="url(#risk-hatch)" />
-        <text x={padL + 6} y={y2(15) + 4} fill="#6b7a99" fontSize={10.5}>
+        <text x={padL + 6} y={y2(15) + 4} fill="#8592b0" fontSize={10.5}>
           frisch
         </text>
-        <text x={padL + 6} y={y2(-20) + 4} fill="#6b7a99" fontSize={10.5}>
+        <text x={padL + 6} y={y2(-20) + 4} fill="#8592b0" fontSize={10.5}>
           produktiv
         </text>
-        <text x={padL + 6} y={y2(-35) + 4} fill="#6b7a99" fontSize={10.5}>
+        <text x={padL + 6} y={y2(-35) + 4} fill="#8592b0" fontSize={10.5}>
           Überlastung
         </text>
         {[20, 0, -20].map((t) => (
-          <text key={t} x={padL - 8} y={y2(t) + 4} textAnchor="end" fill="#6b7a99" fontSize={11} className="tabular">
+          <text key={t} x={padL - 8} y={y2(t) + 4} textAnchor="end" fill="#8592b0" fontSize={11} className="tabular">
             {signed(t)}
           </text>
         ))}
@@ -428,7 +428,7 @@ function FitnessChart({ days }: { days: Day[] }) {
         {months
           .filter(({ i }) => x(n - 1) - x(i) > 52) // keep clear of the "Heute" label
           .map(({ d, i }) => (
-            <text key={i} x={x(i)} y={H2 + 26} textAnchor="middle" fill="#6b7a99" fontSize={11}>
+            <text key={i} x={x(i)} y={H2 + 26} textAnchor="middle" fill="#8592b0" fontSize={11}>
               {MONTHS_SHORT[d.date.getMonth()]}
             </text>
           ))}
@@ -587,7 +587,7 @@ function PowerCurve({ profile, className }: { profile: AthleteProfile; className
           {yTicks.map((t) => (
             <g key={t}>
               <line x1={padL} x2={W - padR} y1={y(t)} y2={y(t)} stroke="rgb(255 255 255 / 0.06)" />
-              <text x={padL - 8} y={y(t) + 4} textAnchor="end" fill="#6b7a99" fontSize={11} className="tabular">
+              <text x={padL - 8} y={y(t) + 4} textAnchor="end" fill="#8592b0" fontSize={11} className="tabular">
                 {t}
               </text>
             </g>
@@ -603,7 +603,7 @@ function PowerCurve({ profile, className }: { profile: AthleteProfile; className
             <circle key={t} cx={x(t)} cy={y(at(t))} r={4} fill={DISCIPLINE_HEX.bike} stroke={SURFACE} strokeWidth={2} />
           ))}
           {xTicks.map((t) => (
-            <text key={t} x={x(t)} y={top + H + 18} textAnchor={t === T0 ? 'start' : t === T1 ? 'end' : 'middle'} fill="#6b7a99" fontSize={11}>
+            <text key={t} x={x(t)} y={top + H + 18} textAnchor={t === T0 ? 'start' : t === T1 ? 'end' : 'middle'} fill="#8592b0" fontSize={11}>
               {durLabel(t)}
             </text>
           ))}

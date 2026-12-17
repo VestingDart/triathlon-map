@@ -2,7 +2,7 @@ import { useEffect, useId, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { Award, ChevronDown, Clock, Flag, Lock, MapPin, Medal, Pencil, Plus, Route, Sparkles, TrendingUp, Trophy } from 'lucide-react';
 import { Page } from '@/components/layout/Page';
-import { Badge, Button, Card, Chip, EmptyState, PageHeader, SectionTitle, Stat, cx } from '@/components/ui/primitives';
+import { Badge, Button, Card, Chip, EmptyState, PageHeader, SectionTitle, Stat, cx, ScrollX } from '@/components/ui/primitives';
 import { Segmented } from '@/components/ui/inputs';
 import { SplitBar, type SplitPart } from '@/components/charts/SplitBar';
 import { useApp } from '@/store/app';
@@ -621,7 +621,7 @@ function ResultDetail({
     <div className="border-t border-white/[0.06] px-4 pt-4 pb-5 sm:px-5">
       {parts.length > 1 && <SplitBar parts={parts} className="mb-5" />}
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_300px]">
-        <div className="overflow-x-auto">
+        <ScrollX label="Splits">
           <table className="w-full min-w-[420px] text-[13px]">
             <caption className="sr-only">Splits von {r.name}</caption>
             <thead>
@@ -655,7 +655,7 @@ function ResultDetail({
               </tr>
             </tbody>
           </table>
-        </div>
+        </ScrollX>
         <div className="flex flex-col gap-3">
           {meta && (
             <div className="rounded-2xl border border-white/[0.07] bg-white/[0.025] px-4 py-3">
