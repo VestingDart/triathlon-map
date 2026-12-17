@@ -1,7 +1,8 @@
 name: Build & Deploy
 
 # Every push and pull request is type-checked and built.
-# Pushes to the default branch (and manual runs) are published to GitHub Pages.
+# Pushes to the default branch (and manual runs) are published to GitHub Pages,
+# once Pages is set to "GitHub Actions" in the repository settings.
 on:
   push:
   pull_request:
@@ -17,6 +18,11 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: read
+    outputs:
+      publish: ${{ steps.pages.outputs.publish }}
     steps:
       - uses: actions/checkout@v5
 
@@ -31,15 +37,29 @@ jobs:
       - name: Type-check and build
         run: npm run build
 
-      - name: Upload site
+      - name: Check GitHub Pages
+        id: pages
         if: github.event_name != 'pull_request' && github.ref_name == github.event.repository.default_branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          if [ "$(gh api "repos/$REPO/pages" --jq .build_type 2>/dev/null)" = "workflow" ]; then
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+            echo "::notice title=GitHub Pages ist nicht eingerichtet::Settings → Pages → Source auf „GitHub Actions“ stellen, dann wird die App bei jedem Push veröffentlicht."
+          fi
+
+      - name: Upload site
+        if: steps.pages.outputs.publish == 'true'
         uses: actions/upload-pages-artifact@v4
         with:
           path: dist
 
   deploy:
     needs: build
-    if: github.event_name != 'pull_request' && github.ref_name == github.event.repository.default_branch
+    if: needs.build.outputs.publish == 'true'
     runs-on: ubuntu-latest
     permissions:
       pages: write

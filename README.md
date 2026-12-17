@@ -47,7 +47,7 @@ npm run preview # Produktions-Build lokal ansehen
 
 ### GitHub Pages
 
-Der Workflow [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) prüft und baut die App bei jedem Push und bei jedem Pull Request. Ein Push auf den Standard-Branch veröffentlicht sie zusätzlich auf GitHub Pages.
+Der Workflow [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) prüft und baut die App bei jedem Push und bei jedem Pull Request. Ein Push auf den Standard-Branch veröffentlicht sie zusätzlich auf GitHub Pages. Solange Pages noch nicht eingerichtet ist, überspringt der Workflow diesen Schritt und zeigt stattdessen einen Hinweis an.
 
 1. Im Repository unter **Settings → Pages → Build and deployment** als **Source** „GitHub Actions“ wählen.
 2. Auf den Standard-Branch pushen, oder unter **Actions → Build & Deploy → Run workflow** von Hand starten.
