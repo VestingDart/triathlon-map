@@ -9,6 +9,7 @@ import {
   FlagTriangleRight,
   Info,
   MapPinned,
+  Medal,
   Plus,
   StickyNote,
   Trash2,
@@ -198,6 +199,7 @@ function SeasonCard({ it, index }: { it: Item; index: number }) {
   const removeUndo = useApp((s) => s.addToSeason);
   const profile = useApp((s) => s.profile);
   const setRaceDay = useApp((s) => s.setRaceDay);
+  const result = useApp((s) => s.results.find((x) => x.raceId === it.race.id));
   const [notesOpen, setNotesOpen] = useState(!!it.entry.notes);
   const r = it.race;
   const color = CAT_HEX[r.cat];
@@ -341,6 +343,18 @@ function SeasonCard({ it, index }: { it: Item; index: number }) {
         <Button size="xs" variant={notesOpen ? 'secondary' : 'ghost'} icon={StickyNote} onClick={() => setNotesOpen((o) => !o)}>
           Notizen
         </Button>
+        {result ? (
+          <Button size="xs" variant="secondary" icon={Medal} onClick={() => navigate('erfolge', result.id)}>
+            Ergebnis {fmtDuration(result.total)}
+          </Button>
+        ) : (
+          (past || it.entry.status === 'gefinisht') &&
+          !cancelled && (
+            <Button size="xs" variant="primary" icon={Medal} onClick={() => navigate('erfolge', `neu-${r.id}`)}>
+              Ergebnis eintragen
+            </Button>
+          )
+        )}
         <IconButton icon={Trash2} label="Entfernen" size="sm" onClick={onRemove} className="ml-auto hover:!border-bad/40 hover:!text-bad" />
       </div>
     </motion.div>
