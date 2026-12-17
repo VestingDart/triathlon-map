@@ -78,7 +78,7 @@ function buildDots(map: ML.Map, tracks: Track[], timeMs: number, spacingPx: numb
   // metres per CSS pixel at the view centre (512 px tiles)
   const mpp = (40_075_016.686 * Math.cos(lat * RAD)) / (512 * 2 ** zoom);
   const spacing = spacingPx * mpp;
-  const phase = (((timeMs / 1000) * speedPx * mpp) % spacing + spacing) % spacing;
+  const phase = ((((timeMs / 1000) * speedPx * mpp) % spacing) + spacing) % spacing;
   const fade = spacing * 0.45;
 
   let inView = (_p: [number, number]) => true;
@@ -122,42 +122,45 @@ export function useFlowDots(id: string, lines: readonly (readonly Coord[])[] | n
   const style = useRef({ color, size, before });
   style.current = { color, size, before };
 
-  useMapInstall((m) => {
-    const { color: c, size: s, before: b } = style.current;
-    const anchor = b && m.getLayer(b) ? b : undefined;
-    m.addSource(id, { type: 'geojson', data: EMPTY });
-    m.addLayer(
-      {
-        id: `${id}-halo`,
-        type: 'circle',
-        source: id,
-        paint: {
-          'circle-radius': ['interpolate', ['linear'], ['zoom'], 3, 5 * s, 14, 10 * s],
-          'circle-color': c,
-          'circle-blur': 1,
-          'circle-opacity': ['*', 0.6, ['get', 'o']],
+  useMapInstall(
+    (m) => {
+      const { color: c, size: s, before: b } = style.current;
+      const anchor = b && m.getLayer(b) ? b : undefined;
+      m.addSource(id, { type: 'geojson', data: EMPTY });
+      m.addLayer(
+        {
+          id: `${id}-halo`,
+          type: 'circle',
+          source: id,
+          paint: {
+            'circle-radius': ['interpolate', ['linear'], ['zoom'], 3, 5 * s, 14, 10 * s],
+            'circle-color': c,
+            'circle-blur': 1,
+            'circle-opacity': ['*', 0.6, ['get', 'o']],
+          },
         },
-      },
-      anchor,
-    );
-    m.addLayer(
-      {
-        id,
-        type: 'circle',
-        source: id,
-        paint: {
-          'circle-radius': ['interpolate', ['linear'], ['zoom'], 3, 1.8 * s, 14, 3.4 * s],
-          'circle-color': '#ffffff',
-          'circle-opacity': ['get', 'o'],
-          'circle-stroke-width': 1.2 * s,
-          'circle-stroke-color': c,
-          'circle-stroke-opacity': ['get', 'o'],
+        anchor,
+      );
+      m.addLayer(
+        {
+          id,
+          type: 'circle',
+          source: id,
+          paint: {
+            'circle-radius': ['interpolate', ['linear'], ['zoom'], 3, 1.8 * s, 14, 3.4 * s],
+            'circle-color': '#ffffff',
+            'circle-opacity': ['get', 'o'],
+            'circle-stroke-width': 1.2 * s,
+            'circle-stroke-color': c,
+            'circle-stroke-opacity': ['get', 'o'],
+          },
         },
-      },
-      anchor,
-    );
-    return () => removeLayers(m, [id, `${id}-halo`], [id]);
-  }, [id]);
+        anchor,
+      );
+      return () => removeLayers(m, [id, `${id}-halo`], [id]);
+    },
+    [id],
+  );
 
   useEffect(() => {
     if (!map || !map.getLayer(id)) return;
