@@ -20,8 +20,7 @@ export default defineConfig({
       manifest: {
         name: 'TriAtlas – Triathlon All-in-One',
         short_name: 'TriAtlas',
-        description:
-          'Rennkarte, Radstrecken, 3D-Gelände, Saisonplanung, Rechner, Race-Day-Checkliste und mehr – alles für Triathleten.',
+        description: 'Rennkarte, Radstrecken, 3D-Gelände, Saisonplanung, Rechner, Race-Day-Checkliste und mehr – alles für Triathleten.',
         lang: 'de',
         start_url: './',
         scope: './',
@@ -37,14 +36,26 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,woff,woff2,png,svg,json,webmanifest}'],
+        globPatterns: ['**/*.{js,css,html,woff2}'], // icons and the manifest come from includeAssets / manifest
+        // Course data (2 MB) is cached on first view instead of at install; fonts only in the
+        // subsets German text needs – every browser that runs the app reads woff2.
+        globIgnores: ['**/assets/courses/**', '**/*-{cyrillic,cyrillic-ext,greek,greek-ext,vietnamese}-*.woff2'],
         maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
         navigateFallback: 'index.html',
         runtimeCaching: [
           {
+            // Race course data (terrain, track, profile): file names carry a content hash
+            urlPattern: ({ url, sameOrigin }) => sameOrigin && url.pathname.includes('/assets/courses/'),
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'triatlas-courses',
+              expiration: { maxEntries: 60 },
+              cacheableResponse: { statuses: [200] },
+            },
+          },
+          {
             // Vector + raster basemap tiles, styles, sprites, glyphs
-            urlPattern: ({ url }) =>
-              /(cartocdn\.com|openstreetmap\.(org|fr)|opentopomap\.org|arcgisonline\.com|tile-cyclosm)/.test(url.host),
+            urlPattern: ({ url }) => /(cartocdn\.com|openstreetmap\.(org|fr)|opentopomap\.org|arcgisonline\.com|tile-cyclosm)/.test(url.host),
             handler: 'CacheFirst',
             options: {
               cacheName: 'triatlas-basemap',
@@ -71,6 +82,8 @@ export default defineConfig({
     chunkSizeWarningLimit: 2500,
     rollupOptions: {
       output: {
+        // keep the race course data apart, so the service worker can cache it on demand
+        chunkFileNames: (chunk) => (chunk.facadeModuleId?.includes('/data/generated/courses/') ? 'assets/courses/[name]-[hash].js' : 'assets/[name]-[hash].js'),
         manualChunks(id) {
           if (id.includes('node_modules')) {
             if (id.includes('maplibre-gl')) return 'maplibre';

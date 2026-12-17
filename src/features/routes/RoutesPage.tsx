@@ -301,7 +301,11 @@ export default function RoutesPage({ param }: { param: string | null }) {
       const center: LngLat = home ? [home.lon, home.lat] : [10, 50];
       const near = courseIndex.filter((c) => haversine([(c.bbox[0] + c.bbox[2]) / 2, (c.bbox[1] + c.bbox[3]) / 2], center) < 1_400_000);
       const pick = near.length >= 3 ? near : courseIndex;
-      return fitTo(pick.flatMap((c) => [[c.bbox[0], c.bbox[1]] as LngLat, [c.bbox[2], c.bbox[3]] as LngLat]), true, 7);
+      return fitTo(
+        pick.flatMap((c) => [[c.bbox[0], c.bbox[1]] as LngLat, [c.bbox[2], c.bbox[3]] as LngLat]),
+        true,
+        7,
+      );
     }
     const home = useApp.getState().profile.home;
     map?.flyTo({ center: home ? [home.lon, home.lat] : DEFAULT_VIEW.center, zoom: home ? 10.5 : DEFAULT_VIEW.zoom, duration: motionOn ? 1200 : 0 });
@@ -417,16 +421,7 @@ export default function RoutesPage({ param }: { param: string | null }) {
       onPlan={() => setTab('plan')}
     />
   );
-  const coursesPanel = (
-    <CoursesPanel
-      index={courseIndex}
-      races={raceMap}
-      hoverId={hoverCourse}
-      onHover={setHoverCourse}
-      onLoad={loadCourseEntry}
-      loadingId={loadingCourse}
-    />
-  );
+  const coursesPanel = <CoursesPanel index={courseIndex} races={raceMap} hoverId={hoverCourse} onHover={setHoverCourse} onLoad={loadCourseEntry} loadingId={loadingCourse} />;
   const tabs = (
     <Segmented<Tab>
       full
@@ -543,6 +538,9 @@ export default function RoutesPage({ param }: { param: string | null }) {
         }}
       />
 
+      {/* the visible title lives in the desktop panel; keep one for screen readers elsewhere */}
+      {(!isDesktop || cinematic) && <h1 className="sr-only">Strecken</h1>}
+
       {/* ---------------- desktop ---------------- */}
       {isDesktop && !cinematic && (
         <motion.aside
@@ -559,9 +557,7 @@ export default function RoutesPage({ param }: { param: string | null }) {
             </div>
             <div className="mt-3">{tabs}</div>
           </div>
-          <div className="min-h-0 flex-1">
-            {tab === 'plan' ? planPanel : <div className="h-full overflow-y-auto">{tab === 'saved' ? savedPanel : coursesPanel}</div>}
-          </div>
+          <div className="min-h-0 flex-1">{tab === 'plan' ? planPanel : <div className="h-full overflow-y-auto">{tab === 'saved' ? savedPanel : coursesPanel}</div>}</div>
         </motion.aside>
       )}
 

@@ -7,17 +7,7 @@ import type { DistanceCat, LngLat, Race } from '@/types';
 import { useApp } from '@/store/app';
 import { toast, useUi } from '@/store/ui';
 import { useCourse, useCourseIndex } from '@/data/courses';
-import {
-  CATS,
-  activeFilterCount,
-  distanceFromHome,
-  matchRace,
-  raceDate,
-  sortRaces,
-  useRaces,
-  useSeasonRaces,
-  type SortKey,
-} from '@/data/raceUtils';
+import { CATS, activeFilterCount, distanceFromHome, matchRace, raceDate, sortRaces, useRaces, useSeasonRaces, type SortKey } from '@/data/raceUtils';
 import { navigate, useIsDesktop } from '@/lib/hooks';
 import { CAT_HEX, CAT_META } from '@/lib/predict';
 import { MONTHS } from '@/lib/format';
@@ -276,7 +266,7 @@ export default function RaceMapPage({ param }: { param: string | null }) {
   const [mobileFilters, setMobileFilters] = useState(false);
 
   // ----- selection -------------------------------------------------------
-  const selected = useMemo(() => (param ? races.find((r) => r.id === param) ?? null : null), [param, races]);
+  const selected = useMemo(() => (param ? (races.find((r) => r.id === param) ?? null) : null), [param, races]);
   useEffect(() => {
     if (param && !races.some((r) => r.id === param)) {
       toast({ kind: 'warn', title: 'Rennen nicht gefunden', text: 'Der Link ist veraltet oder das Rennen wurde gelöscht.' });
@@ -292,7 +282,12 @@ export default function RaceMapPage({ param }: { param: string | null }) {
   // ----- filtering -------------------------------------------------------
   const seasonIds = useMemo(() => seasonList.map((s) => s.race.id), [seasonList]);
   const filtered = useMemo(
-    () => sortRaces(races.filter((r) => matchRace(r, filter, { favorites, seasonIds, home })), sort, home),
+    () =>
+      sortRaces(
+        races.filter((r) => matchRace(r, filter, { favorites, seasonIds, home })),
+        sort,
+        home,
+      ),
     [races, filter, favorites, seasonIds, home, sort],
   );
   const markerRaces = useMemo(() => (selected && !filtered.includes(selected) ? [...filtered, selected] : filtered), [filtered, selected]);
@@ -487,15 +482,7 @@ export default function RaceMapPage({ param }: { param: string | null }) {
   );
 
   const detail = selected && (
-    <RaceDetail
-      key={selected.id}
-      race={selected}
-      course={course}
-      courseLoading={courseLoading}
-      onClose={close}
-      onFlyover={startFlyover}
-      onOpen3D={open3D}
-    />
+    <RaceDetail key={selected.id} race={selected} course={course} courseLoading={courseLoading} onClose={close} onFlyover={startFlyover} onOpen3D={open3D} />
   );
 
   return (
@@ -518,7 +505,7 @@ export default function RaceMapPage({ param }: { param: string | null }) {
           hoverId={hoverId}
           seasonIds={seasonIds}
           labels={settings.labels}
-          hiddenId={course ? selected?.id ?? null : null}
+          hiddenId={course ? (selected?.id ?? null) : null}
           onSelect={select}
           onHover={setHover}
         />
@@ -535,6 +522,9 @@ export default function RaceMapPage({ param }: { param: string | null }) {
           </div>
         </div>
       )}
+
+      {/* the visible title lives in the desktop panel; keep one for screen readers when it is hidden */}
+      {!panelVisible && <h1 className="sr-only">Rennkarte</h1>}
 
       {/* ---------------- desktop: list / detail panel ---------------- */}
       {isDesktop && (
@@ -682,12 +672,7 @@ export default function RaceMapPage({ param }: { param: string | null }) {
       {/* ---------------- flyover HUD ---------------- */}
       <AnimatePresence>
         {cinematic && course && selected && (
-          <div
-            className={cx(
-              'pointer-events-none absolute inset-x-0 z-30 flex justify-center px-3',
-              isDesktop ? 'bottom-6' : 'bottom-[calc(var(--safe-bottom)+92px)]',
-            )}
-          >
+          <div className={cx('pointer-events-none absolute inset-x-0 z-30 flex justify-center px-3', isDesktop ? 'bottom-6' : 'bottom-[calc(var(--safe-bottom)+92px)]')}>
             <FlyoverHud fly={fly} course={course} name={selected.name} />
           </div>
         )}

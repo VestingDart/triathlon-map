@@ -239,10 +239,10 @@ function BikeHero({ onAddBike }: { onAddBike: () => void }) {
       </div>
 
       <div className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-wrap items-center gap-2 p-5 text-[12px] text-ink-400 sm:p-6">
-        <span className="glass rounded-full px-3 py-1.5">
+        <span className="glass-strong rounded-full px-3 py-1.5">
           Ziehen zum Drehen<span className="hidden sm:inline"> · Mausrad/Pinch zum Zoomen</span>
         </span>
-        <span className="glass rounded-full px-3 py-1.5">
+        <span className="glass-strong rounded-full px-3 py-1.5">
           {look.disc ? 'Scheibe' : 'Speichen'} hinten · {look.triSpoke ? 'Trispoke' : 'Speichen'} vorne
         </span>
       </div>

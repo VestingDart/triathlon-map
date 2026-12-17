@@ -1,18 +1,6 @@
 import { Suspense, lazy, useMemo } from 'react';
 import { motion } from 'motion/react';
-import {
-  ArrowRight,
-  CalendarPlus,
-  CalendarRange,
-  Compass,
-  FlagTriangleRight,
-  Heart,
-  MapPinned,
-  Mountain,
-  Quote,
-  Sparkles,
-  Trophy,
-} from 'lucide-react';
+import { ArrowRight, CalendarPlus, CalendarRange, Compass, FlagTriangleRight, Heart, MapPinned, Mountain, Quote, Sparkles, Trophy } from 'lucide-react';
 import { Page } from '@/components/layout/Page';
 import { Badge, Button, Card, cx } from '@/components/ui/primitives';
 import { Countdown, ProgressRing } from '@/components/ui/feedback';
@@ -144,8 +132,7 @@ export default function CockpitPage(_props: { param: string | null }) {
             ) : (
               <>
                 <h1 className="mt-5 font-display text-[46px] leading-[0.9] font-extrabold text-white italic uppercase sm:text-[68px]">
-                  Dein nächstes
-                  <br />
+                  Dein nächstes <br />
                   <span className="tri-text">Abenteuer</span> wartet.
                 </h1>
                 <p className="mt-4 max-w-lg text-[15.5px] leading-relaxed text-ink-300">
@@ -171,7 +158,7 @@ export default function CockpitPage(_props: { param: string | null }) {
                 seasonIds={seasonIds}
                 nextId={next?.race.id ?? null}
                 home={profile.home}
-                focus={next ? { lat: next.race.lat, lon: next.race.lon } : profile.home ?? undefined}
+                focus={next ? { lat: next.race.lat, lon: next.race.lon } : (profile.home ?? undefined)}
                 onSelect={(id) => navigate('karte', id)}
               />
             </Suspense>
@@ -250,11 +237,7 @@ export default function CockpitPage(_props: { param: string | null }) {
             {upcoming.slice(0, 8).map((s) => {
               const color = CAT_HEX[s.race.cat];
               return (
-                <a
-                  key={s.race.id}
-                  href={hrefFor('karte', s.race.id)}
-                  className="card card-hover relative w-[260px] shrink-0 snap-start overflow-hidden p-4 lg:w-auto"
-                >
+                <a key={s.race.id} href={hrefFor('karte', s.race.id)} className="card card-hover relative w-[260px] shrink-0 snap-start overflow-hidden p-4 lg:w-auto">
                   <span className="absolute inset-y-0 left-0 w-1" style={{ background: color }} />
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
@@ -307,7 +290,10 @@ export default function CockpitPage(_props: { param: string | null }) {
                 href={hrefFor('karte', r.id)}
                 className="group card relative flex w-[290px] shrink-0 snap-start flex-col overflow-hidden p-5 transition-transform duration-500 hover:-translate-y-1"
               >
-                <div className="pointer-events-none absolute -top-20 -right-20 h-44 w-44 rounded-full opacity-25 blur-3xl transition-opacity group-hover:opacity-45" style={{ background: color }} />
+                <div
+                  className="pointer-events-none absolute -top-20 -right-20 h-44 w-44 rounded-full opacity-25 blur-3xl transition-opacity group-hover:opacity-45"
+                  style={{ background: color }}
+                />
                 <div className="relative flex items-center justify-between">
                   <Badge color={color}>{CAT_META[r.cat].label}</Badge>
                   {r.courseId && (
@@ -408,8 +394,8 @@ export default function CockpitPage(_props: { param: string | null }) {
       </motion.section>
 
       <p className="mt-10 text-center text-[12px] text-ink-500">
-        Termine sind aus früheren Austragungen geschätzt ({fmtNum(races.filter((r) => r.dateEstimated).length)} von {races.length}) – vor der Anmeldung bitte beim Veranstalter prüfen. Nächstes geschätztes Rennen in{' '}
-        {fmtNum(Math.min(...races.map((r) => daysUntil(raceDate(r)))))} Tagen.
+        Termine sind aus früheren Austragungen geschätzt ({fmtNum(races.filter((r) => r.dateEstimated).length)} von {races.length}) – vor der Anmeldung bitte beim Veranstalter
+        prüfen. Nächstes geschätztes Rennen in {fmtNum(Math.min(...races.map((r) => daysUntil(raceDate(r)))))} Tagen.
       </p>
     </Page>
   );
