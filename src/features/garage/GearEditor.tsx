@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { Plus, Trash2, X } from 'lucide-react';
 import { Modal } from '@/components/ui/feedback';
 import { Button, IconButton, cx } from '@/components/ui/primitives';
@@ -30,6 +30,7 @@ function blank(kind: GearKind): GearItem {
 /** Create or edit a piece of gear, including its service intervals */
 export function GearEditor({ open, item, defaultKind, onClose }: { open: boolean; item: GearItem | null; defaultKind: GearKind; onClose: () => void }) {
   const [draft, setDraft] = useState<GearItem>(() => item ?? blank(defaultKind));
+  const sinceId = useId();
   useEffect(() => {
     if (open) setDraft(item ? structuredClone(item) : blank(defaultKind));
   }, [open, item, defaultKind]);
@@ -111,8 +112,8 @@ export function GearEditor({ open, item, defaultKind, onClose }: { open: boolean
           <TextField label="Name" value={draft.name} onChange={(v) => set({ name: v })} placeholder={`z. B. ${GEAR_KIND[draft.kind].label} Wettkampf`} autoFocus={!item} />
           <Select label="Art" value={draft.kind} onChange={setKind} options={GEAR_KIND_ORDER.map((k) => ({ value: k, label: GEAR_KIND[k].label }))} />
           <TextField label="Marke / Modell" value={draft.brand ?? ''} onChange={(v) => set({ brand: v })} placeholder="optional" />
-          <Field label="In Gebrauch seit">
-            <input type="date" className="field" value={draft.since ?? ''} onChange={(e) => set({ since: e.target.value || undefined })} />
+          <Field label="In Gebrauch seit" htmlFor={sinceId}>
+            <input id={sinceId} type="date" className="field" value={draft.since ?? ''} onChange={(e) => set({ since: e.target.value || undefined })} />
           </Field>
           <NumberField label="Kilometer bisher" value={draft.km} onChange={(v) => set({ km: v })} min={0} max={500000} step={10} digits={0} unit="km" />
           <NumberField
@@ -139,31 +140,36 @@ export function GearEditor({ open, item, defaultKind, onClose }: { open: boolean
                   key={m.id}
                   className="grid grid-cols-[minmax(0,1fr)_110px_110px_auto] items-end gap-2 max-sm:grid-cols-[minmax(0,1fr)_auto] max-sm:rounded-2xl max-sm:border max-sm:border-white/[0.06] max-sm:p-3"
                 >
-                  <TextField label={i === 0 ? 'Aufgabe' : undefined} value={m.label} onChange={(v) => setMaint(maint.map((x) => (x.id === m.id ? { ...x, label: v } : x)))} />
-                  <NumberField
-                    className="max-sm:order-3"
-                    label={i === 0 ? 'Alle' : undefined}
-                    value={m.everyKm}
-                    onChange={(v) => setMaint(maint.map((x) => (x.id === m.id ? { ...x, everyKm: v } : x)))}
-                    min={50}
-                    max={100000}
-                    step={250}
-                    unit="km"
-                    compact
+                  <TextField
+                    label={i === 0 ? 'Aufgabe' : <span className="sm:sr-only">Aufgabe</span>}
+                    value={m.label}
+                    onChange={(v) => setMaint(maint.map((x) => (x.id === m.id ? { ...x, label: v } : x)))}
                   />
-                  <NumberField
-                    className="max-sm:order-4"
-                    label={i === 0 ? 'Zuletzt bei' : undefined}
-                    value={m.lastKm}
-                    onChange={(v) => setMaint(maint.map((x) => (x.id === m.id ? { ...x, lastKm: v } : x)))}
-                    min={0}
-                    max={500000}
-                    step={100}
-                    unit="km"
-                    compact
-                  />
+                  {/* Handy: beide Zahlenfelder in einer eigenen, gleich breiten Zeile – ab sm: Teil des Tabellenrasters */}
+                  <div className="contents max-sm:order-3 max-sm:col-span-2 max-sm:grid max-sm:grid-cols-2 max-sm:items-end max-sm:gap-2">
+                    <NumberField
+                      label={i === 0 ? 'Alle' : <span className="sm:sr-only">Alle</span>}
+                      value={m.everyKm}
+                      onChange={(v) => setMaint(maint.map((x) => (x.id === m.id ? { ...x, everyKm: v } : x)))}
+                      min={50}
+                      max={100000}
+                      step={250}
+                      unit="km"
+                      compact
+                    />
+                    <NumberField
+                      label={i === 0 ? 'Zuletzt bei' : <span className="sm:sr-only">Zuletzt bei</span>}
+                      value={m.lastKm}
+                      onChange={(v) => setMaint(maint.map((x) => (x.id === m.id ? { ...x, lastKm: v } : x)))}
+                      min={0}
+                      max={500000}
+                      step={100}
+                      unit="km"
+                      compact
+                    />
+                  </div>
                   <IconButton
-                    className="max-sm:order-2"
+                    className="mb-1 max-sm:order-2"
                     icon={X}
                     label={`${m.label || 'Intervall'} entfernen`}
                     size="sm"

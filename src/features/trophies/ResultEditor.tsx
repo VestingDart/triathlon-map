@@ -42,6 +42,7 @@ const SPLITS: { key: 'swim' | 't1' | 'bike' | 't2' | 'run'; label: string }[] = 
 
 export function ResultEditor({ open, result, raceId, onClose }: { open: boolean; result: RaceResult | null; raceId?: string | null; onClose: () => void }) {
   const [draft, setDraft] = useState<RaceResult>(() => result ?? blank(getRace(raceId)));
+  const dateId = useId();
   useEffect(() => {
     if (open) setDraft(result ? structuredClone(result) : blank(getRace(raceId)));
   }, [open, result, raceId]);
@@ -165,8 +166,8 @@ export function ResultEditor({ open, result, raceId, onClose }: { open: boolean;
 
         <div className="grid gap-4 sm:grid-cols-2">
           <TextField label="Name des Rennens" value={draft.name} onChange={(v) => set({ name: v })} placeholder="z. B. Stadt-Triathlon" autoFocus={!result && !race} />
-          <Field label="Datum">
-            <input type="date" className="field" value={draft.date} max={toISODate(todayLocal())} onChange={(e) => set({ date: e.target.value })} />
+          <Field label="Datum" htmlFor={dateId}>
+            <input id={dateId} type="date" className="field" value={draft.date} max={toISODate(todayLocal())} onChange={(e) => set({ date: e.target.value })} />
           </Field>
           <Select label="Distanz" value={draft.cat} onChange={(v: DistanceCat) => set({ cat: v })} options={CAT_ORDER.map((c) => ({ value: c, label: CAT_META[c].label }))} />
           <TextField label="Altersklasse" value={draft.ak ?? ''} onChange={(v) => set({ ak: v })} placeholder="z. B. M35 oder W40" />

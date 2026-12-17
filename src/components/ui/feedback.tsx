@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode, useId } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'motion/react';
 import { AlertTriangle, CheckCircle2, Copy, Download, Info, X, XCircle } from 'lucide-react';
@@ -22,9 +22,12 @@ export function Modal({
   size = 'md',
   className,
   bare,
+  label,
 }: {
   open: boolean;
   onClose: () => void;
+  /** accessible name for dialogs without a visible title (bare) */
+  label?: string;
   title?: ReactNode;
   subtitle?: ReactNode;
   children: ReactNode;
@@ -34,6 +37,8 @@ export function Modal({
   bare?: boolean;
 }) {
   const panelRef = useRef<HTMLDivElement>(null);
+  const titleId = useId();
+  const named = !bare && !!title;
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
@@ -67,12 +72,10 @@ export function Modal({
             ref={panelRef}
             role="dialog"
             aria-modal="true"
+            aria-labelledby={named ? titleId : undefined}
+            aria-label={named ? undefined : label}
             tabIndex={-1}
-            className={cx(
-              'glass-strong relative flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-[28px] outline-none sm:rounded-[28px]',
-              widths[size],
-              className,
-            )}
+            className={cx('glass-strong relative flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-[28px] outline-none sm:rounded-[28px]', widths[size], className)}
             initial={{ y: 40, opacity: 0, scale: 0.98 }}
             animate={{ y: 0, opacity: 1, scale: 1 }}
             exit={{ y: 30, opacity: 0, scale: 0.98 }}
@@ -81,7 +84,11 @@ export function Modal({
             {!bare && (title || subtitle) && (
               <div className="flex items-start justify-between gap-4 border-b border-white/[0.06] px-5 pt-5 pb-4 sm:px-7 sm:pt-6">
                 <div className="min-w-0">
-                  {title && <h2 className="font-display text-[26px] leading-tight font-bold text-white italic uppercase">{title}</h2>}
+                  {title && (
+                    <h2 id={titleId} className="font-display text-[26px] leading-tight font-bold text-white italic uppercase">
+                      {title}
+                    </h2>
+                  )}
                   {subtitle && <p className="mt-1 text-[13.5px] text-ink-400">{subtitle}</p>}
                 </div>
                 <IconButton icon={X} label="Schließen" onClick={onClose} size="sm" data-close />
@@ -165,10 +172,16 @@ export function ToastHost() {
 export function ConfirmHost() {
   const req = useUi((s) => s.confirm);
   return (
-    <Modal open={!!req} onClose={() => req?.resolve(false)} title={req?.title} size="sm"
+    <Modal
+      open={!!req}
+      onClose={() => req?.resolve(false)}
+      title={req?.title}
+      size="sm"
       footer={
         <>
-          <Button variant="ghost" onClick={() => req?.resolve(false)}>Abbrechen</Button>
+          <Button variant="ghost" onClick={() => req?.resolve(false)}>
+            Abbrechen
+          </Button>
           <Button variant={req?.danger ? 'danger' : 'primary'} onClick={() => req?.resolve(true)} autoFocus>
             {req?.confirmLabel ?? 'Bestätigen'}
           </Button>

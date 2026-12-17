@@ -10,7 +10,7 @@ export function TerrainHost() {
   const courseId = useUi((s) => s.terrainCourseId);
   const close = useCallback(() => useUi.getState().openTerrain(null), []);
   return (
-    <Modal open={!!courseId} onClose={close} size="full" bare className="h-[94dvh] sm:h-[90dvh]">
+    <Modal open={!!courseId} onClose={close} size="full" bare label="3D-Gelände der Radstrecke" className="h-[92dvh] sm:h-[90dvh]">
       <Suspense
         fallback={
           <div className="grid h-full place-items-center text-[14px] font-semibold text-ink-300">

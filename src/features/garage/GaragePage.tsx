@@ -474,11 +474,16 @@ function GearCard({ item, onEdit }: { item: GearItem; onEdit: () => void }) {
   const st = WEAR[status];
   const [adding, setAdding] = useState(false);
   const [custom, setCustom] = useState(25);
+  const customBtn = useRef<HTMLButtonElement>(null);
+  const closeAdding = () => {
+    setAdding(false);
+    requestAnimationFrame(() => customBtn.current?.focus()); // focus back to „Eigene km“
+  };
   const addKm = (km: number) => {
     useApp.getState().addGearKm(item.id, km);
     toast({
       kind: 'ok',
-      title: `+${fmtNum(km)} km`,
+      title: `+${fmtNum(km, Number.isInteger(km) ? 0 : 1)} km`,
       text: item.name,
       action: {
         label: 'Rückgängig',
@@ -602,30 +607,56 @@ function GearCard({ item, onEdit }: { item: GearItem; onEdit: () => void }) {
 
       <footer className="mt-auto flex flex-wrap items-center gap-1.5 border-t border-white/[0.06] pt-3">
         {adding ? (
-          <div className="flex w-full items-end gap-2">
-            <NumberField className="flex-1" value={custom} onChange={setCustom} min={0.1} max={5000} step={5} digits={1} unit="km" compact />
+          <div
+            className="flex w-full items-center gap-2"
+            onKeyDown={(e) => {
+              if (e.key === 'Escape') {
+                e.stopPropagation();
+                closeAdding();
+              } else if (e.key === 'Enter' && e.target instanceof HTMLInputElement) {
+                const v = Number(e.target.value.replace(',', '.'));
+                if (Number.isFinite(v) && v > 0) {
+                  addKm(Math.min(5000, Number(v.toFixed(1))));
+                  closeAdding();
+                }
+              }
+            }}
+          >
+            <NumberField
+              className="flex-1"
+              ariaLabel={`Gefahrene Kilometer für ${item.name}`}
+              autoFocus
+              value={custom}
+              onChange={setCustom}
+              min={0.1}
+              max={5000}
+              step={5}
+              digits={1}
+              unit="km"
+              compact
+            />
             <Button
               size="sm"
               variant="primary"
               onClick={() => {
                 if (custom > 0) addKm(custom);
-                setAdding(false);
+                closeAdding();
               }}
             >
               Hinzufügen
             </Button>
-            <Button size="sm" variant="ghost" onClick={() => setAdding(false)}>
+            <Button size="sm" variant="ghost" onClick={closeAdding}>
               Abbrechen
             </Button>
           </div>
         ) : (
           <>
             {(item.kind === 'laufschuh' || item.kind === 'neo' ? [5, 10, 21] : [25, 50, 100]).map((km) => (
-              <Button key={km} size="xs" variant="secondary" onClick={() => addKm(km)}>
+              <Button key={km} size="xs" variant="secondary" aria-label={`+${km} km für ${item.name}`} onClick={() => addKm(km)}>
                 +{km}
               </Button>
             ))}
-            <Button size="xs" variant="ghost" icon={Plus} onClick={() => setAdding(true)}>
+            <Button ref={customBtn} size="xs" variant="ghost" icon={Plus} onClick={() => setAdding(true)}>
               Eigene km
             </Button>
           </>

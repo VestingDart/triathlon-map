@@ -61,7 +61,7 @@ export function Onboarding() {
   };
 
   return (
-    <Modal open={open} onClose={close} size="lg" bare>
+    <Modal open={open} onClose={close} size="lg" bare label="Willkommen bei TriAtlas – Einrichtung">
       <div className="flex min-h-[560px] flex-col">
         <div className="flex items-center gap-2 px-6 pt-6 pr-16 sm:px-8">
           {STEPS.map((s, i) => (
@@ -93,7 +93,13 @@ export function Onboarding() {
               {step === 0 && (
                 <div className="grid items-center gap-6 md:grid-cols-[1fr_1.1fr]">
                   <div className="relative mx-auto aspect-square w-full max-w-[300px]">
-                    <Suspense fallback={<div className="grid h-full place-items-center"><LogoMark size={120} /></div>}>
+                    <Suspense
+                      fallback={
+                        <div className="grid h-full place-items-center">
+                          <LogoMark size={120} />
+                        </div>
+                      }
+                    >
                       <TriOrb className="h-full w-full" />
                     </Suspense>
                   </div>
@@ -155,16 +161,22 @@ export function Onboarding() {
                   <p className="mt-2 text-[14px] text-ink-400">Keine Ahnung? Lass die Standardwerte stehen – du kannst sie jederzeit im Profil anpassen.</p>
                   <div className="mt-6 grid gap-4 sm:grid-cols-3">
                     <div className="card p-4">
-                      <div className="mb-3 flex items-center gap-2 text-[13px] font-bold text-swim"><Waves size={16} /> Schwimmen</div>
+                      <div className="mb-3 flex items-center gap-2 text-[13px] font-bold text-swim">
+                        <Waves size={16} /> Schwimmen
+                      </div>
                       <DurationField label="CSS / 100 m" mode="pace" value={profile.css} onChange={(v) => setProfile({ css: v })} hint="Schwellentempo" />
                     </div>
                     <div className="card p-4">
-                      <div className="mb-3 flex items-center gap-2 text-[13px] font-bold text-bike"><Bike size={16} /> Rad</div>
+                      <div className="mb-3 flex items-center gap-2 text-[13px] font-bold text-bike">
+                        <Bike size={16} /> Rad
+                      </div>
                       <NumberField label="FTP" value={profile.ftp} onChange={(v) => setProfile({ ftp: v })} unit="W" min={80} max={500} step={5} compact />
                       <p className="hint mt-1.5">{fmtNum(profile.ftp / profile.weight, 2)} W/kg</p>
                     </div>
                     <div className="card p-4">
-                      <div className="mb-3 flex items-center gap-2 text-[13px] font-bold text-run"><Footprints size={16} /> Laufen</div>
+                      <div className="mb-3 flex items-center gap-2 text-[13px] font-bold text-run">
+                        <Footprints size={16} /> Laufen
+                      </div>
                       <DurationField label="Schwelle / km" mode="pace" value={profile.runThreshold} onChange={(v) => setProfile({ runThreshold: v })} hint="~ 10-km-Tempo" />
                     </div>
                   </div>
@@ -182,7 +194,10 @@ export function Onboarding() {
                         <button
                           key={c}
                           onClick={() => setProfile({ favoriteCat: c })}
-                          className={cx('card flex flex-col items-start gap-1 p-3.5 text-left transition-all', active ? 'border-white/30 bg-white/[0.09]' : 'hover:border-white/15')}
+                          className={cx(
+                            'card flex flex-col items-start gap-1 p-3.5 text-left transition-all',
+                            active ? 'border-white/30 bg-white/[0.09]' : 'hover:border-white/15',
+                          )}
                           style={active ? { boxShadow: `0 0 0 1px ${CAT_HEX[c]}, 0 12px 30px -12px ${CAT_HEX[c]}` } : undefined}
                         >
                           <span className="h-2 w-8 rounded-full" style={{ background: CAT_HEX[c] }} />

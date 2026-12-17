@@ -19,15 +19,23 @@ export function Field({
   htmlFor?: string;
   right?: ReactNode;
 }) {
+  // with htmlFor the label names one control; without it the field is a named group (segmented controls, chips …)
+  const labelId = useId();
+  const group = !htmlFor && !!label;
   return (
-    <div className={cx('flex min-w-0 flex-col gap-1.5', className)}>
+    <div className={cx('flex min-w-0 flex-col gap-1.5', className)} role={group ? 'group' : undefined} aria-labelledby={group ? labelId : undefined}>
       {(label || right) && (
         <div className="flex items-center justify-between gap-2">
-          {label && (
-            <label className="label" htmlFor={htmlFor}>
-              {label}
-            </label>
-          )}
+          {label &&
+            (htmlFor ? (
+              <label className="label" htmlFor={htmlFor}>
+                {label}
+              </label>
+            ) : (
+              <span className="label" id={labelId}>
+                {label}
+              </span>
+            ))}
           {right}
         </div>
       )}
@@ -59,15 +67,7 @@ export function TextField({
   const id = useId();
   return (
     <Field label={label} hint={hint} className={className} htmlFor={id}>
-      <input
-        id={id}
-        className="field"
-        type={type}
-        value={value}
-        autoFocus={autoFocus}
-        placeholder={placeholder}
-        onChange={(e) => onChange(e.target.value)}
-      />
+      <input id={id} className="field" type={type} value={value} autoFocus={autoFocus} placeholder={placeholder} onChange={(e) => onChange(e.target.value)} />
     </Field>
   );
 }
@@ -85,6 +85,8 @@ export function NumberField({
   hint,
   className,
   compact,
+  ariaLabel,
+  autoFocus,
 }: {
   label?: ReactNode;
   value: number;
@@ -97,6 +99,9 @@ export function NumberField({
   hint?: ReactNode;
   className?: string;
   compact?: boolean;
+  /** accessible name when there is no visible label */
+  ariaLabel?: string;
+  autoFocus?: boolean;
 }) {
   const id = useId();
   const show = (v: number) => (Number.isFinite(v) ? v.toFixed(digits).replace('.', ',') : '');
@@ -113,12 +118,19 @@ export function NumberField({
     <Field label={label} hint={hint} className={className} htmlFor={id}>
       <div className="relative flex items-center">
         {!compact && (
-          <button type="button" aria-label="Verringern" onClick={() => bump(-step)} className="absolute left-1 grid h-9 w-9 place-items-center rounded-lg text-ink-300 hover:bg-white/10 hover:text-white">
+          <button
+            type="button"
+            aria-label="Verringern"
+            onClick={() => bump(-step)}
+            className="absolute left-1 grid h-9 w-9 place-items-center rounded-lg text-ink-300 hover:bg-white/10 hover:text-white"
+          >
             <Minus size={15} strokeWidth={2.4} />
           </button>
         )}
         <input
           id={id}
+          aria-label={label ? undefined : ariaLabel}
+          autoFocus={autoFocus}
           inputMode="decimal"
           className={cx('field tabular font-semibold', compact ? 'text-left' : 'px-11 text-center', unit && (compact ? 'pr-10' : 'pr-14'))}
           value={txt}
@@ -138,7 +150,12 @@ export function NumberField({
         />
         {unit && <span className={cx('pointer-events-none absolute text-[12px] font-semibold text-ink-400', compact ? 'right-3' : 'right-11')}>{unit}</span>}
         {!compact && (
-          <button type="button" aria-label="Erhöhen" onClick={() => bump(step)} className="absolute right-1 grid h-9 w-9 place-items-center rounded-lg text-ink-300 hover:bg-white/10 hover:text-white">
+          <button
+            type="button"
+            aria-label="Erhöhen"
+            onClick={() => bump(step)}
+            className="absolute right-1 grid h-9 w-9 place-items-center rounded-lg text-ink-300 hover:bg-white/10 hover:text-white"
+          >
             <Plus size={15} strokeWidth={2.4} />
           </button>
         )}
@@ -228,13 +245,7 @@ export function Slider({
   const id = useId();
   const pct = ((value - min) / (max - min)) * 100;
   return (
-    <Field
-      label={label}
-      hint={hint}
-      className={className}
-      htmlFor={id}
-      right={<span className="text-[13px] font-bold text-white tabular">{format ? format(value) : value}</span>}
-    >
+    <Field label={label} hint={hint} className={className} htmlFor={id} right={<span className="text-[13px] font-bold text-white tabular">{format ? format(value) : value}</span>}>
       <input
         id={id}
         type="range"
@@ -279,10 +290,7 @@ export function DualSlider({
     >
       <div className="dual-range">
         <div className="absolute top-1/2 right-0 left-0 h-1.5 -translate-y-1/2 rounded-full bg-white/10" />
-        <div
-          className="absolute top-1/2 h-1.5 -translate-y-1/2 rounded-full"
-          style={{ left: `${pa}%`, right: `${100 - pb}%`, background: 'var(--tri-gradient)' }}
-        />
+        <div className="absolute top-1/2 h-1.5 -translate-y-1/2 rounded-full" style={{ left: `${pa}%`, right: `${100 - pb}%`, background: 'var(--tri-gradient)' }} />
         <input type="range" min={min} max={max} value={a} aria-label="Von" onChange={(e) => onChange([Math.min(Number(e.target.value), b), b])} />
         <input type="range" min={min} max={max} value={b} aria-label="Bis" onChange={(e) => onChange([a, Math.max(Number(e.target.value), a)])} />
       </div>
@@ -378,14 +386,7 @@ export function Segmented<T extends string>({
 }) {
   const [layoutId] = useState(() => `seg-${segSeq++}`);
   return (
-    <div
-      role="tablist"
-      className={cx(
-        'relative inline-flex rounded-2xl border border-white/[0.08] bg-white/[0.035] p-1',
-        full && 'flex w-full',
-        className,
-      )}
-    >
+    <div role="tablist" className={cx('relative inline-flex rounded-2xl border border-white/[0.08] bg-white/[0.035] p-1', full && 'flex w-full', className)}>
       {options.map((o) => {
         const active = o.value === value;
         return (
