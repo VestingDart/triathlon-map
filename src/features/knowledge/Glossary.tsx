@@ -27,6 +27,7 @@ const LINKS: Record<string, { href: string; label: string }> = {
   '70.3': { href: hrefFor('wissen', 'distanzen'), label: 'Distanzen vergleichen' },
   CdA: { href: hrefFor('garage'), label: 'Aero-Setup in der Garage' },
   CSS: { href: hrefFor('tools', 'swim'), label: 'CSS berechnen' },
+  'CTL / ATL / TSB': { href: hrefFor('analyse'), label: 'Analyse-Vorschau' },
   'Draft Zone': { href: hrefFor('wissen', 'windschatten'), label: 'Animation ansehen' },
   FTP: { href: hrefFor('tools', 'zones'), label: 'Wattzonen berechnen' },
   Gel: { href: hrefFor('tools', 'nutrition'), label: 'Verpflegung planen' },

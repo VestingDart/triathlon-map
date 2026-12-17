@@ -115,6 +115,12 @@ export const GLOSSARY: GlossaryEntry[] = [
   { term: 'Tapering', topic: 'training', text: 'Reduktion des Trainingsumfangs vor einem Hauptwettkampf (typisch 1–3 Wochen), bei weitgehend erhaltener Intensität.' },
   { term: 'TSS', short: 'Training Stress Score', topic: 'training', text: 'Belastungsmaß: Dauer in Stunden × IF² × 100. Eine Stunde exakt an der Schwelle ergibt 100 TSS.' },
   {
+    term: 'CTL / ATL / TSB',
+    short: 'Fitness, Ermüdung, Form',
+    topic: 'training',
+    text: 'Modell zur Trainingsbelastung: CTL ist der gleitende 42-Tage-Schnitt der täglichen Belastung (TSS) und steht für „Fitness“, ATL der 7-Tage-Schnitt für „Ermüdung“. TSB = CTL − ATL beschreibt die „Form“ – im Aufbau meist negativ, am Renntag leicht positiv.',
+  },
+  {
     term: 'VDOT',
     topic: 'laufen',
     text: 'Leistungswert nach dem Trainingssystem von Jack Daniels, berechnet aus Wettkampfzeiten. Daraus lassen sich Trainingstempi und Zielzeiten ableiten.',
