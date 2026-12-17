@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { CalendarClock, ClipboardCheck, Download, FlagTriangleRight, Gauge, MapPin, Mountain, Thermometer, Utensils, Waves, Wind } from 'lucide-react';
+import { Box, CalendarClock, ClipboardCheck, Download, FlagTriangleRight, Gauge, MapPin, Mountain, Thermometer, Utensils, Waves, Wind } from 'lucide-react';
 import { Page } from '@/components/layout/Page';
 import { Badge, Button, EmptyState, PageHeader, cx } from '@/components/ui/primitives';
 import { Countdown, ProgressRing } from '@/components/ui/feedback';
 import { Segmented } from '@/components/ui/inputs';
 import { useApp, type ChecklistTemplate } from '@/store/app';
-import { exportFile } from '@/store/ui';
+import { exportFile, useUi } from '@/store/ui';
 import { useCourse } from '@/data/courses';
 import { WIND_LABEL, getRace, raceDate, useRaces, useSeasonRaces } from '@/data/raceUtils';
 import { usePrediction } from '@/lib/usePrediction';
@@ -55,7 +55,10 @@ export default function RaceDayPage(_props: { param: string | null }) {
 
   const pickOptions = useMemo(() => {
     const seasonIds = new Set(season.map((s) => s.race.id));
-    const fav = favorites.filter((id) => !seasonIds.has(id)).map((id) => races.find((r) => r.id === id)).filter((r): r is NonNullable<typeof r> => !!r);
+    const fav = favorites
+      .filter((id) => !seasonIds.has(id))
+      .map((id) => races.find((r) => r.id === id))
+      .filter((r): r is NonNullable<typeof r> => !!r);
     const rest = races.filter((r) => !seasonIds.has(r.id) && !favorites.includes(r.id)).sort((a, b) => a.name.localeCompare(b.name, 'de'));
     return { season: season.map((s) => s.race), fav, rest };
   }, [season, favorites, races]);
@@ -74,8 +77,19 @@ export default function RaceDayPage(_props: { param: string | null }) {
     lines.push('', '## Verpflegung');
     const bikeStart = start + pred.swim + pred.t1;
     for (const e of plan.events) lines.push(`- ${fmtClock(bikeStart + e.at + (e.leg === 'run' ? pred.t2 : 0))}  ${e.label}${e.carbs ? ` (${e.carbs} g KH)` : ''}`);
-    lines.push('', `Gesamt: ${fmtNum(plan.totalCarbs)} g Kohlenhydrate · ${fmtNum(plan.totalFluid / 1000, 1)} l Flüssigkeit`, '', 'Erstellt mit TriAtlas – regelbasierte Prognose, ohne Gewähr.');
-    exportFile({ title: 'Race-Day-Plan', filename: `raceday-${race.id}.md`, mime: 'text/markdown', content: lines.join('\n'), hint: 'Zum Ausdrucken, für die Notizen-App oder zum Teilen mit deiner Crew.' });
+    lines.push(
+      '',
+      `Gesamt: ${fmtNum(plan.totalCarbs)} g Kohlenhydrate · ${fmtNum(plan.totalFluid / 1000, 1)} l Flüssigkeit`,
+      '',
+      'Erstellt mit TriAtlas – regelbasierte Prognose, ohne Gewähr.',
+    );
+    exportFile({
+      title: 'Race-Day-Plan',
+      filename: `raceday-${race.id}.md`,
+      mime: 'text/markdown',
+      content: lines.join('\n'),
+      hint: 'Zum Ausdrucken, für die Notizen-App oder zum Teilen mit deiner Crew.',
+    });
   };
 
   const header = (
@@ -153,10 +167,41 @@ export default function RaceDayPage(_props: { param: string | null }) {
   const ws = wetsuitLikely(race.swim.temp);
   const startHour = Math.floor(start / 3600);
   const tabs: { value: Tab; label: React.ReactNode }[] = [
-    { value: 'ablauf', label: <><CalendarClock size={15} /> <span className="max-sm:hidden">Ablauf</span></> },
-    { value: 'pacing', label: <><Gauge size={15} /> <span className="max-sm:hidden">Pacing</span></> },
-    { value: 'verpflegung', label: <><Utensils size={15} /> <span className="max-sm:hidden">Verpflegung</span></> },
-    { value: 'checkliste', label: <><ClipboardCheck size={15} /> <span className="max-sm:hidden">Checkliste</span> <span className="text-[11px] opacity-70 tabular">{done}/{total}</span></> },
+    {
+      value: 'ablauf',
+      label: (
+        <>
+          <CalendarClock size={15} /> <span className="max-sm:hidden">Ablauf</span>
+        </>
+      ),
+    },
+    {
+      value: 'pacing',
+      label: (
+        <>
+          <Gauge size={15} /> <span className="max-sm:hidden">Pacing</span>
+        </>
+      ),
+    },
+    {
+      value: 'verpflegung',
+      label: (
+        <>
+          <Utensils size={15} /> <span className="max-sm:hidden">Verpflegung</span>
+        </>
+      ),
+    },
+    {
+      value: 'checkliste',
+      label: (
+        <>
+          <ClipboardCheck size={15} /> <span className="max-sm:hidden">Checkliste</span>{' '}
+          <span className="text-[11px] opacity-70 tabular">
+            {done}/{total}
+          </span>
+        </>
+      ),
+    },
   ];
 
   return (
@@ -165,14 +210,24 @@ export default function RaceDayPage(_props: { param: string | null }) {
 
       {/* hero */}
       <section className="card relative mb-5 overflow-hidden p-5 sm:p-7">
-        <div aria-hidden className="pointer-events-none absolute -top-40 -right-20 h-[420px] w-[420px] rounded-full opacity-30 blur-3xl" style={{ background: `radial-gradient(circle, ${color}, transparent 65%)` }} />
+        <div
+          aria-hidden
+          className="pointer-events-none absolute -top-40 -right-20 h-[420px] w-[420px] rounded-full opacity-30 blur-3xl"
+          style={{ background: `radial-gradient(circle, ${color}, transparent 65%)` }}
+        />
         <div className="relative grid gap-6 xl:grid-cols-[1fr_auto]">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
               {picker}
               <label className="flex items-center gap-2 text-[13px] text-ink-400">
                 Start
-                <input type="time" className="field w-[150px] tabular" value={raceDay.startTime} onChange={(e) => e.target.value && setRaceDay({ startTime: e.target.value })} aria-label="Startzeit" />
+                <input
+                  type="time"
+                  className="field w-[150px] tabular"
+                  value={raceDay.startTime}
+                  onChange={(e) => e.target.value && setRaceDay({ startTime: e.target.value })}
+                  aria-label="Startzeit"
+                />
               </label>
             </div>
             <div className="mt-5 flex flex-wrap items-center gap-2">
@@ -215,7 +270,11 @@ export default function RaceDayPage(_props: { param: string | null }) {
               <div className="mt-1 font-display text-[24px] font-bold text-white tabular">{fmtClock(start + pred.total)}</div>
               <div className="text-[11.5px] text-ink-400">nach {fmtDuration(pred.total, { noSeconds: true })} h</div>
             </div>
-            <button type="button" onClick={() => setTab('checkliste')} className="flex items-center gap-3 rounded-2xl border border-white/[0.07] bg-white/[0.03] p-3.5 text-left transition hover:border-white/15">
+            <button
+              type="button"
+              onClick={() => setTab('checkliste')}
+              className="flex items-center gap-3 rounded-2xl border border-white/[0.07] bg-white/[0.03] p-3.5 text-left transition hover:border-white/15"
+            >
               <ProgressRing value={total ? done / total : 0} size={46} stroke={5} gradient>
                 <span className="text-[11px] font-bold text-white tabular">{total ? Math.round((done / total) * 100) : 0}%</span>
               </ProgressRing>
@@ -269,9 +328,16 @@ export default function RaceDayPage(_props: { param: string | null }) {
                       </div>
                     ))}
                   </div>
-                  <Button size="sm" variant="ghost" className="mt-3 -ml-2" icon={MapPin} onClick={() => navigate('karte', race.id)}>
-                    Auf der Karte ansehen
-                  </Button>
+                  <div className="mt-3 -ml-2 flex flex-wrap gap-1">
+                    <Button size="sm" variant="ghost" icon={MapPin} onClick={() => navigate('karte', race.id)}>
+                      Auf der Karte ansehen
+                    </Button>
+                    {race.courseId && (
+                      <Button size="sm" variant="ghost" icon={Box} onClick={() => useUi.getState().openTerrain(race.courseId!)}>
+                        Radstrecke in 3D
+                      </Button>
+                    )}
+                  </div>
                 </section>
               </div>
             </div>

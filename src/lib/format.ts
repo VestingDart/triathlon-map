@@ -6,6 +6,8 @@ const nf2 = new Intl.NumberFormat('de-DE', { minimumFractionDigits: 2, maximumFr
 
 export function fmtNum(n: number, digits = 0): string {
   if (!Number.isFinite(n)) return '–';
+  // a small negative value that rounds to zero would otherwise print as "-0"
+  if (Math.round(Math.abs(n) * 10 ** digits) === 0) n = 0;
   if (digits === 0) return nf0.format(n);
   if (digits === 1) return nf1.format(n);
   if (digits === 2) return nf2.format(n);
@@ -87,10 +89,7 @@ export function parseDuration(input: string, defaultUnit: 'min' | 'sec' | 'hour'
   return n * 60;
 }
 
-export const MONTHS = [
-  'Januar', 'Februar', 'März', 'April', 'Mai', 'Juni',
-  'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember',
-];
+export const MONTHS = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
 export const MONTHS_SHORT = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'];
 export const WEEKDAYS_SHORT = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
 
@@ -134,12 +133,44 @@ export function plural(n: number, one: string, many: string): string {
 }
 
 export const COUNTRY_NAMES: Record<string, string> = {
-  DE: 'Deutschland', AT: 'Österreich', CH: 'Schweiz', IT: 'Italien', FR: 'Frankreich', ES: 'Spanien',
-  PT: 'Portugal', NL: 'Niederlande', BE: 'Belgien', LU: 'Luxemburg', DK: 'Dänemark', SE: 'Schweden',
-  NO: 'Norwegen', FI: 'Finnland', EE: 'Estland', PL: 'Polen', CZ: 'Tschechien', GB: 'Großbritannien',
-  IE: 'Irland', US: 'USA', CA: 'Kanada', MX: 'Mexiko', BR: 'Brasilien', ZA: 'Südafrika', AU: 'Australien',
-  NZ: 'Neuseeland', AE: 'VAE', BH: 'Bahrain', TH: 'Thailand', MY: 'Malaysia', JP: 'Japan', SI: 'Slowenien',
-  HR: 'Kroatien', GR: 'Griechenland', TR: 'Türkei', HU: 'Ungarn', SK: 'Slowakei', IS: 'Island',
+  DE: 'Deutschland',
+  AT: 'Österreich',
+  CH: 'Schweiz',
+  IT: 'Italien',
+  FR: 'Frankreich',
+  ES: 'Spanien',
+  PT: 'Portugal',
+  NL: 'Niederlande',
+  BE: 'Belgien',
+  LU: 'Luxemburg',
+  DK: 'Dänemark',
+  SE: 'Schweden',
+  NO: 'Norwegen',
+  FI: 'Finnland',
+  EE: 'Estland',
+  PL: 'Polen',
+  CZ: 'Tschechien',
+  GB: 'Großbritannien',
+  IE: 'Irland',
+  US: 'USA',
+  CA: 'Kanada',
+  MX: 'Mexiko',
+  BR: 'Brasilien',
+  ZA: 'Südafrika',
+  AU: 'Australien',
+  NZ: 'Neuseeland',
+  AE: 'VAE',
+  BH: 'Bahrain',
+  TH: 'Thailand',
+  MY: 'Malaysia',
+  JP: 'Japan',
+  SI: 'Slowenien',
+  HR: 'Kroatien',
+  GR: 'Griechenland',
+  TR: 'Türkei',
+  HU: 'Ungarn',
+  SK: 'Slowakei',
+  IS: 'Island',
 };
 
 export function countryName(code: string): string {
@@ -174,9 +205,5 @@ export function slugify(s: string): string {
 
 /** Normalised string for search */
 export function norm(s: string): string {
-  return s
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .replace(/ß/g, 'ss');
+  return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ß/g, 'ss');
 }

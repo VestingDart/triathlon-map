@@ -7,6 +7,7 @@ import { CommandPalette } from '@/components/layout/CommandPalette';
 import { Onboarding } from '@/components/layout/Onboarding';
 import { PageFallback } from '@/components/layout/Page';
 import { ConfirmHost, ExportHost, ToastHost } from '@/components/ui/feedback';
+import { TerrainHost } from '@/three/TerrainHost';
 import { navItem } from '@/components/layout/nav';
 
 type PageProps = { param: string | null };
@@ -68,11 +69,7 @@ export default function App() {
         <Sidebar page={route.page} preload={preload} />
         <div className="relative flex min-w-0 flex-1 flex-col">
           {!fullBleed && <MobileTopBar page={route.page} />}
-          <main
-            ref={mainRef}
-            id="main"
-            className={fullBleed ? 'relative min-h-0 flex-1 overflow-hidden' : 'relative min-h-0 flex-1 overflow-x-hidden overflow-y-auto'}
-          >
+          <main ref={mainRef} id="main" className={fullBleed ? 'relative min-h-0 flex-1 overflow-hidden' : 'relative min-h-0 flex-1 overflow-x-hidden overflow-y-auto'}>
             <Suspense fallback={<PageFallback />}>
               <motion.div
                 key={route.page}
@@ -93,6 +90,7 @@ export default function App() {
         <ToastHost />
         <ConfirmHost />
         <ExportHost />
+        <TerrainHost />
       </div>
     </MotionConfig>
   );

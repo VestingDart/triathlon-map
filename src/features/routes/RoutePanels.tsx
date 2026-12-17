@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import {
   ArrowLeftRight,
   Bike,
+  Box,
   ChevronDown,
   Clapperboard,
   Copy,
@@ -31,6 +32,7 @@ import {
 } from 'lucide-react';
 import type { CourseIndexEntry, ElevationProfile, LngLat, LngLatEle, Race, RoutingMode, SavedRoute, Sport } from '@/types';
 import { useApp } from '@/store/app';
+import { useUi } from '@/store/ui';
 import { buildProfile } from '@/lib/elevation';
 import { lineLengthKm } from '@/lib/geo';
 import { CAT_COLORS, type Climb } from '@/lib/climbs';
@@ -41,16 +43,7 @@ import { useRaces } from '@/data/raceUtils';
 import { ElevationChart, Sparkline } from '@/components/charts/ElevationChart';
 import { Badge, Button, IconButton, cx } from '@/components/ui/primitives';
 import { Segmented, Slider, Switch } from '@/components/ui/inputs';
-import {
-  ROUTING_LABEL,
-  SPORT_COLOR,
-  SPORT_LABEL,
-  failedLegs,
-  pendingLegs,
-  usePlanner,
-  type LineStyle,
-  type PlanLeg,
-} from './planner';
+import { ROUTING_LABEL, SPORT_COLOR, SPORT_LABEL, failedLegs, pendingLegs, usePlanner, type LineStyle, type PlanLeg } from './planner';
 import { BIKE_KIND_LABEL, RUN_EFFORT, SWIM_EFFORT, terrainLabel, type BikeKind, type RouteEstimate, type RunEffort, type SwimEffort } from './estimate';
 import { sparkFromCoords } from './track';
 
@@ -402,8 +395,8 @@ export function EstimateSettings({ sport, note }: { sport: Sport; note?: string 
                 />
               )}
               <p className="text-[11.5px] leading-snug text-ink-400">
-                Grundlage sind deine Profilwerte (FTP {profile.ftp} W, Laufschwelle {fmtPace(profile.runThreshold)}/km, CSS {fmtPace(profile.css)}/100 m) –
-                Wind, Ampeln und Pausen sind nicht enthalten.
+                Grundlage sind deine Profilwerte (FTP {profile.ftp} W, Laufschwelle {fmtPace(profile.runThreshold)}/km, CSS {fmtPace(profile.css)}/100 m) – Wind, Ampeln und Pausen
+                sind nicht enthalten.
               </p>
             </div>
           </motion.div>
@@ -487,12 +480,7 @@ export function WaypointList({
         const leg = legs[i];
         return (
           <li key={i}>
-            <div
-              className={cx(
-                'group flex items-center gap-3 rounded-xl px-2 py-1.5 transition-colors',
-                selected === i ? 'bg-white/[0.08]' : 'hover:bg-white/[0.04]',
-              )}
-            >
+            <div className={cx('group flex items-center gap-3 rounded-xl px-2 py-1.5 transition-colors', selected === i ? 'bg-white/[0.08]' : 'hover:bg-white/[0.04]')}>
               <button type="button" onClick={() => onSelect(i)} className="flex min-w-0 flex-1 items-center gap-3 text-left">
                 <span
                   className={cx(
@@ -620,9 +608,33 @@ export function PlanPanel(props: PlanPanelProps) {
             value={sport}
             onChange={(v) => a.setSport(v)}
             options={[
-              { value: 'bike', label: <><Bike size={14} /> Rad</>, color: SPORT_COLOR.bike },
-              { value: 'run', label: <><Footprints size={14} /> Laufen</>, color: SPORT_COLOR.run },
-              { value: 'swim', label: <><Waves size={14} /> Schwimmen</>, color: SPORT_COLOR.swim },
+              {
+                value: 'bike',
+                label: (
+                  <>
+                    <Bike size={14} /> Rad
+                  </>
+                ),
+                color: SPORT_COLOR.bike,
+              },
+              {
+                value: 'run',
+                label: (
+                  <>
+                    <Footprints size={14} /> Laufen
+                  </>
+                ),
+                color: SPORT_COLOR.run,
+              },
+              {
+                value: 'swim',
+                label: (
+                  <>
+                    <Waves size={14} /> Schwimmen
+                  </>
+                ),
+                color: SPORT_COLOR.swim,
+              },
             ]}
           />
           {sport !== 'swim' ? (
@@ -654,12 +666,12 @@ export function PlanPanel(props: PlanPanelProps) {
               </div>
             </div>
           ) : (
-            <p className="rounded-xl bg-white/[0.04] px-3 py-2 text-[12px] leading-snug text-ink-300">
-              Freiwasser: Bojen per Klick setzen – die Abschnitte sind gerade Linien.
-            </p>
+            <p className="rounded-xl bg-white/[0.04] px-3 py-2 text-[12px] leading-snug text-ink-300">Freiwasser: Bojen per Klick setzen – die Abschnitte sind gerade Linien.</p>
           )}
           {(failed > 0 || pending > 0) && (
-            <div className={cx('flex items-center gap-2 rounded-xl px-3 py-2 text-[12px]', failed ? 'border border-warn/25 bg-warn/10 text-ink-100' : 'bg-white/[0.04] text-ink-300')}>
+            <div
+              className={cx('flex items-center gap-2 rounded-xl px-3 py-2 text-[12px]', failed ? 'border border-warn/25 bg-warn/10 text-ink-100' : 'bg-white/[0.04] text-ink-300')}
+            >
               {pending > 0 ? <Loader2 size={14} className="shrink-0 animate-spin" /> : <TriangleAlert size={14} className="shrink-0 text-warn" />}
               <span className="min-w-0 flex-1">
                 {pending > 0
@@ -868,7 +880,10 @@ export function SavedPanel({
               >
                 <button type="button" onClick={() => onLoad(r)} className="block w-full px-3.5 pt-3 pb-2 text-left">
                   <div className="flex items-start gap-3">
-                    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl" style={{ background: `color-mix(in oklab, ${r.color} 16%, transparent)`, color: r.color }}>
+                    <span
+                      className="grid h-9 w-9 shrink-0 place-items-center rounded-xl"
+                      style={{ background: `color-mix(in oklab, ${r.color} 16%, transparent)`, color: r.color }}
+                    >
                       <Icon size={17} />
                     </span>
                     <span className="min-w-0 flex-1">
@@ -894,7 +909,11 @@ export function SavedPanel({
                   </div>
                 </button>
                 <div className="flex border-t border-white/[0.05] text-[11.5px] font-semibold">
-                  <button type="button" onClick={() => onExport(r)} className="flex flex-1 items-center justify-center gap-1.5 py-2 text-ink-300 hover:bg-white/[0.05] hover:text-white">
+                  <button
+                    type="button"
+                    onClick={() => onExport(r)}
+                    className="flex flex-1 items-center justify-center gap-1.5 py-2 text-ink-300 hover:bg-white/[0.05] hover:text-white"
+                  >
                     <Download size={13} /> GPX
                   </button>
                   <button
@@ -946,9 +965,7 @@ export function CoursesPanel({
 
   return (
     <div className="space-y-3 px-4 pt-3 pb-4">
-      <p className="text-[12.5px] leading-relaxed text-ink-300">
-        Lade eine Radstrecke als Vorlage: als Trainingsrunde verlängern, mit Profil auswerten oder als GPX aufs Navi.
-      </p>
+      <p className="text-[12.5px] leading-relaxed text-ink-300">Lade eine Radstrecke als Vorlage: als Trainingsrunde verlängern, mit Profil auswerten oder als GPX aufs Navi.</p>
       <div className="relative">
         <Search size={15} className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-ink-400" />
         <input value={q} onChange={(e) => setQ(e.target.value)} type="search" placeholder="Rennen oder Ort …" aria-label="Rennstrecken durchsuchen" className="field !h-10 !pl-9" />
@@ -959,7 +976,7 @@ export function CoursesPanel({
           const r = races.get(c.raceId);
           const col = r ? CAT_HEX[r.cat] : '#b4ff39';
           return (
-            <li key={c.id} onMouseEnter={() => onHover(c.raceId)} onMouseLeave={() => onHover(null)}>
+            <li key={c.id} className="relative" onMouseEnter={() => onHover(c.raceId)} onMouseLeave={() => onHover(null)}>
               <button
                 type="button"
                 onClick={() => onLoad(c)}
@@ -972,9 +989,7 @@ export function CoursesPanel({
                   <span className="mt-1 h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: col, boxShadow: `0 0 8px ${col}` }} />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-[13.5px] font-bold text-white">{r?.name ?? c.name}</span>
-                    <span className="block truncate text-[11.5px] text-ink-400">
-                      {r ? `${r.city}, ${countryName(r.country)}` : c.name}
-                    </span>
+                    <span className="block truncate text-[11.5px] text-ink-400">{r ? `${r.city}, ${countryName(r.country)}` : c.name}</span>
                   </span>
                   {loadingId === c.id ? (
                     <Loader2 size={15} className="mt-0.5 shrink-0 animate-spin text-ink-300" />
@@ -985,10 +1000,17 @@ export function CoursesPanel({
                     </span>
                   )}
                 </div>
-                <div className="mt-2">
+                <div className="mt-2 pr-11">
                   <Sparkline profile={c.profile} color={col} height={26} />
                 </div>
               </button>
+              <IconButton
+                icon={Box}
+                label={`${r?.name ?? c.name}: Radstrecke in 3D`}
+                size="sm"
+                className="absolute right-2.5 bottom-2.5"
+                onClick={() => useUi.getState().openTerrain(c.id)}
+              />
             </li>
           );
         })}
